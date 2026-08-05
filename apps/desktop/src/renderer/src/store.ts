@@ -16,6 +16,8 @@ export interface Turn {
 export interface AppState {
   settings: AppSettings | null;
   sessions: SessionSummary[];
+  projects: string[];
+  activeProject: string | null; // null = all
   activeSessionId: string | null;
   turns: Turn[];
   streaming: boolean;
@@ -25,6 +27,8 @@ export interface AppState {
   loadSettings(): Promise<void>;
   saveSettings(s: AppSettings): Promise<void>;
   refreshSessions(): Promise<void>;
+  loadProjects(): Promise<void>;
+  selectProject(path: string | null): Promise<void>;
 }
 
 export function createAppStore(bridge: MuseBridge) {
@@ -34,6 +38,8 @@ export function createAppStore(bridge: MuseBridge) {
   const store = createStore<AppState>((set, get) => ({
     settings: null,
     sessions: [],
+    projects: [],
+    activeProject: null,
     activeSessionId: null,
     turns: [],
     streaming: false,
@@ -103,6 +109,12 @@ export function createAppStore(bridge: MuseBridge) {
     async loadSettings() { set({ settings: await bridge.getSettings() }); },
     async saveSettings(s: AppSettings) { await bridge.setSettings(s); set({ settings: s }); },
     async refreshSessions() { set({ sessions: await bridge.listSessions() }); },
+    async loadProjects() { set({ projects: await bridge.listProjects() }); },
+    async selectProject(path: string | null) {
+      set({ activeProject: path });
+      const s = get().settings;
+      if (path && s && s.workspace !== path) await get().saveSettings({ ...s, workspace: path });
+    },
   }));
 
   return store;

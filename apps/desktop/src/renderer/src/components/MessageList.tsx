@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { ThumbsUp, ThumbsDown, Copy, Share, ChevronRight } from "lucide-react";
 import { useApp, type Turn } from "../store";
 import { TaskCard } from "./TaskCard";
@@ -17,7 +17,9 @@ function AssistantActions() {
   );
 }
 
-function TurnView({ turn }: { turn: Turn }) {
+// Memoized: during streaming only the last Turn object changes identity,
+// so completed turns skip re-render on every text_delta.
+const TurnView = memo(function TurnView({ turn }: { turn: Turn }) {
   const [showThinking, setShowThinking] = useState(false);
   return (
     <div className="space-y-4">
@@ -52,14 +54,23 @@ function TurnView({ turn }: { turn: Turn }) {
       </div>
     </div>
   );
-}
+});
 
 export function MessageList() {
   const turns = useApp((s) => s.turns);
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => { ref.current?.scrollTo({ top: ref.current.scrollHeight }); }, [turns]);
+  const pinned = useRef(true);
+  // Auto-scroll only while the user is pinned to the bottom.
+  useEffect(() => {
+    const el = ref.current;
+    if (el && pinned.current) el.scrollTo({ top: el.scrollHeight });
+  }, [turns]);
   return (
-    <div ref={ref} className="flex-1 overflow-y-auto">
+    <div ref={ref} className="flex-1 overflow-y-auto"
+      onScroll={(e) => {
+        const el = e.currentTarget;
+        pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+      }}>
       <div className="max-w-[768px] mx-auto px-4 py-8 space-y-10">
         {turns.map((t) => <TurnView key={t.id} turn={t} />)}
       </div>

@@ -14,6 +14,10 @@ export const IPC = {
   mcpList: "mcp:list",
   mcpSave: "mcp:save",
   listModels: "models:list",
+  skillsList: "skills:list",
+  skillsSetEnabled: "skills:set-enabled",
+  projectsList: "projects:list",
+  projectsAdd: "projects:add",
   channelStatus: "updates:channel-status",
   checkCliUpdate: "updates:check-cli",
   appUpdateCheck: "updates:app-check",
@@ -33,11 +37,15 @@ export interface StartTurnRequest {
   trusted: boolean;
 }
 
+export type ReasoningEffort = "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "ultra";
+export type ApprovalMode = "untrusted" | "on-request" | "never";
+
 export interface SessionSummary {
   sessionId: string;
   title: string;
   workspaceRoot: string;
   updatedAt: number;
+  model?: string;
 }
 
 export interface AppSettings {
@@ -45,6 +53,26 @@ export interface AppSettings {
   model?: string;
   openrouterKey?: string;
   workspace: string;
+  effort?: ReasoningEffort;
+  approvalMode?: ApprovalMode;
+  yolo?: boolean;
+  projects?: string[];
+}
+
+export interface SkillInfo {
+  id: string;
+  scope: string;
+  enabled: boolean;
+  description: string;
+  path: string;
+}
+
+export interface McpServer {
+  id: string;
+  transport?: "stdio" | "http";
+  command?: string;
+  args?: string[];
+  url?: string;
 }
 
 export interface ChannelInfo {

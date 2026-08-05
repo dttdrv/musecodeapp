@@ -61,6 +61,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 .mono { font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+/* Slim overlay scrollbars (meta.ai style) */
+* { scrollbar-width: thin; scrollbar-color: rgba(128, 128, 128, 0.35) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: rgba(128, 128, 128, 0.35); border-radius: 4px; border: 2px solid transparent; background-clip: content-box; }
+*::-webkit-scrollbar-thumb:hover { background: rgba(128, 128, 128, 0.55); background-clip: content-box; border: 2px solid transparent; }
 .meta-gradient-text {
   background: linear-gradient(135deg, #ff97e3 0%, #d14fe1 18%, #0050e2 40%, #0050e2 60%, #00ddf4 81%, #23f8cc 100%);
   -webkit-background-clip: text;

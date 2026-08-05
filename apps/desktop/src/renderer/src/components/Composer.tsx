@@ -2,6 +2,8 @@ import { type KeyboardEvent } from "react";
 import { ArrowUp, Mic, Plus, Square } from "lucide-react";
 import { useApp } from "../store";
 import { Tooltip } from "./ui/Tooltip";
+import { ModelPicker } from "./ModelPicker";
+import { EffortPicker, ModePicker } from "./ComposerControls";
 
 export function Composer({ value, onChange, listening, onMic }: {
   value: string;
@@ -38,6 +40,9 @@ export function Composer({ value, onChange, listening, onMic }: {
             <Plus size={16} strokeWidth={1.5} />
           </button>
         </Tooltip>
+        <ModelPicker />
+        <EffortPicker />
+        <ModePicker />
         <div className="ml-auto flex items-center gap-2">
           <Tooltip label={listening ? "Stop listening" : "Voice input"}>
             <button onClick={onMic}

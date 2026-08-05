@@ -1,5 +1,5 @@
-import { SquarePen, Search, Layers, Bell, Settings } from "lucide-react";
-import type { ReactNode } from "react";
+import { SquarePen, Search, Bell, Settings, FolderOpen } from "lucide-react";
+import { useEffect, type ReactNode } from "react";
 import { useApp } from "../store";
 import { MetaGlyph } from "./MetaGlyph";
 import { clsx } from "./ui/clsx";
@@ -20,31 +20,54 @@ function NavRow({ icon, label, shortcut, active, onClick }: {
 
 export function Sidebar({ onOpenSettings }: { onOpenSettings: () => void }) {
   const sessions = useApp((s) => s.sessions);
+  const projects = useApp((s) => s.projects);
+  const activeProject = useApp((s) => s.activeProject);
   const activeId = useApp((s) => s.activeSessionId);
   const newChat = useApp((s) => s.newChat);
+  const loadProjects = useApp((s) => s.loadProjects);
+  const selectProject = useApp((s) => s.selectProject);
+
+  useEffect(() => { void loadProjects(); }, [loadProjects]);
+
+  const visible = activeProject ? sessions.filter((s) => s.workspaceRoot === activeProject) : sessions;
+  const basename = (p: string) => p.replace(/\/+$/, "").split("/").pop() ?? p;
+
   return (
     <aside className="w-[280px] shrink-0 h-full flex flex-col">
-      <div className="h-[52px] shrink-0 flex items-center px-4" style={{ WebkitAppRegion: "drag" } as any}>
-        <span className="ml-14" />
+      <div className="h-[52px] shrink-0 flex items-center pl-[84px]" style={{ WebkitAppRegion: "drag" } as any}>
         <MetaGlyph size={22} />
       </div>
       <nav className="px-2 space-y-0.5">
         <NavRow icon={<SquarePen size={17} strokeWidth={1.5} />} label="New chat" shortcut="⇧⌘O" onClick={newChat} />
         <NavRow icon={<Search size={17} strokeWidth={1.5} />} label="Search" shortcut="⌘K" />
-        <NavRow icon={<Layers size={17} strokeWidth={1.5} />} label="Sessions" active />
       </nav>
-      <div className="mt-6 px-4 pb-1 flex items-center justify-between">
+      {projects.length > 0 && (
+        <>
+          <div className="mt-5 px-4 pb-1 flex items-center justify-between">
+            <span className="text-[12px] text-secondary">Projects</span>
+          </div>
+          <nav className="px-2 space-y-0.5 max-h-[160px] overflow-y-auto">
+            <NavRow icon={<FolderOpen size={16} strokeWidth={1.5} />} label="All projects"
+              active={activeProject === null} onClick={() => void selectProject(null)} />
+            {projects.map((p) => (
+              <NavRow key={p} icon={<FolderOpen size={16} strokeWidth={1.5} />} label={basename(p)}
+                active={activeProject === p} onClick={() => void selectProject(p)} />
+            ))}
+          </nav>
+        </>
+      )}
+      <div className="mt-5 px-4 pb-1 flex items-center justify-between">
         <span className="text-[12px] text-secondary">History</span>
       </div>
       <nav className="flex-1 overflow-y-auto px-2 space-y-0.5">
-        {sessions.map((s) => (
+        {visible.map((s) => (
           <button key={s.sessionId}
             className={clsx("w-full text-left h-8 px-3 rounded-[10px] text-[14px] hover-fade flex items-center cursor-pointer",
               s.sessionId === activeId ? "bg-selected" : "hover:bg-black/5 dark:hover:bg-white/5")}>
             <span className="truncate">{s.title}</span>
           </button>
         ))}
-        {sessions.length === 0 && (
+        {visible.length === 0 && (
           <p className="px-3 py-1 text-[13px] text-secondary">No sessions yet.</p>
         )}
       </nav>

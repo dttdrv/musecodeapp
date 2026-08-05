@@ -1,16 +1,18 @@
 import { ipcMain, BrowserWindow, shell } from "electron";
 import { readFile } from "node:fs/promises";
+import { existsSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { IPC, type StartTurnRequest, type AppSettings } from "@muse/protocol";
+import { IPC, type StartTurnRequest, type AppSettings, type McpServer } from "@muse/protocol";
 import { SessionRunner } from "./session-runner.js";
 import { locateMuse } from "./cli-locator.js";
 import { startAdapter, FREE_MODELS } from "./openrouter/server.js";
 import { appSettingsStore, listSessionSummaries } from "./config-store.js";
 import { channelStatus, checkCliUpdate, listMetaModels } from "./channel-service.js";
-import { readMuseSettings, writeMcpServers, type McpServer } from "./settings-writer.js";
+import { readMcpServers, writeMcpServers } from "./mcp-config.js";
+import { listSkills, setSkillEnabled } from "./skills-service.js";
 import { checkAppUpdate } from "./updater.js";
 import { voiceStart, voiceStop } from "./voice/asr-client.js";
 
@@ -38,7 +40,7 @@ export function registerIpc(): void {
       onEvent: (ev) => send(IPC.event, ev),
       onExit: (code, stderrTail) => send(IPC.exit, { code, stderrTail }),
     });
-    await runner.startTurn(req, env);
+    await runner.startTurn(req, env, settings.load());
   });
 
   ipcMain.handle(IPC.cancelTurn, () => runner?.cancel());
@@ -63,10 +65,42 @@ export function registerIpc(): void {
   });
   ipcMain.handle(IPC.openExternal, (_e, url: string) => shell.openExternal(url));
 
-  ipcMain.handle(IPC.mcpList, () => {
-    try { return readMuseSettings(museConfigDir).mcp_servers ?? []; } catch { return []; }
+  ipcMain.handle(IPC.mcpList, (_e, req: { workspace?: string } = {}) => {
+    const workspace = req.workspace ?? settings.load().workspace;
+    return readMcpServers(workspace);
   });
-  ipcMain.handle(IPC.mcpSave, (_e, servers: McpServer[]) => writeMcpServers(museConfigDir, servers));
+  ipcMain.handle(IPC.mcpSave, (_e, req: { workspace?: string; servers?: Array<McpServer & { enabled?: boolean }> } = {}) => {
+    const workspace = req.workspace ?? settings.load().workspace;
+    writeMcpServers(workspace, req.servers ?? []);
+  });
+
+  ipcMain.handle(IPC.skillsList, () => listSkills());
+  ipcMain.handle(IPC.skillsSetEnabled, (_e, req: { id: string; scope: string; enabled: boolean }) =>
+    setSkillEnabled(req.id, req.scope, req.enabled));
+
+  ipcMain.handle(IPC.projectsList, async () => {
+    const s = settings.load();
+    const seen = new Set<string>();
+    const out: string[] = [];
+    const push = (p: string) => {
+      if (p && !seen.has(p)) { seen.add(p); out.push(p); }
+    };
+    for (const p of s.projects ?? []) push(p);
+    for (const sum of await listSessionSummaries()) push(sum.workspaceRoot);
+    return out.sort((a, b) => Number(existsSync(b)) - Number(existsSync(a))); // existing dirs first
+  });
+  ipcMain.handle(IPC.projectsAdd, (_e, req: { path: string }) => {
+    if (!req.path || !existsSync(req.path) || !statSync(req.path).isDirectory()) {
+      throw new Error(`not a directory: ${req.path}`);
+    }
+    const s = settings.load();
+    const projects = s.projects ?? [];
+    if (!projects.includes(req.path)) {
+      s.projects = [...projects, req.path];
+      settings.save(s);
+    }
+    return s.projects;
+  });
 
   ipcMain.handle(IPC.listModels, async () => {
     const s = settings.load();

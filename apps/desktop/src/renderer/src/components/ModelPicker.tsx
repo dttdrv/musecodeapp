@@ -18,8 +18,8 @@ export function ModelPicker() {
   if (!settings || settings.provider === "echo" || models.length === 0) return null;
   const current = settings.model ?? models[0]?.id;
   return (
-    <Popover align="end" trigger={
-      <button className="flex items-center gap-1 rounded-card px-3 h-8 text-[13px] font-medium hover-fade hover:bg-fill cursor-pointer">
+    <Popover align="start" side="up" trigger={
+      <button className="flex items-center gap-1 rounded-full px-3 h-8 text-[13px] font-medium border border-divider hover-fade hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer">
         {models.find((m) => m.id === current)?.label ?? current}
         <ChevronDown size={14} strokeWidth={1.5} />
       </button>

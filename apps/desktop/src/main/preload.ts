@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from "electron";
-import { IPC, type StartTurnRequest, type AppEvent, type AppSettings } from "@muse/protocol";
+import { IPC, type StartTurnRequest, type AppEvent, type AppSettings, type McpServer, type SkillInfo } from "@muse/protocol";
 
 contextBridge.exposeInMainWorld("muse", {
   startTurn: (req: StartTurnRequest) => ipcRenderer.invoke(IPC.startTurn, req),
@@ -20,8 +20,14 @@ contextBridge.exposeInMainWorld("muse", {
   setSettings: (s: AppSettings) => ipcRenderer.invoke(IPC.setSettings, s),
   paymentGate: () => ipcRenderer.invoke(IPC.paymentGate),
   openExternal: (url: string) => ipcRenderer.invoke(IPC.openExternal, url),
-  mcpList: () => ipcRenderer.invoke(IPC.mcpList),
-  mcpSave: (servers: unknown[]) => ipcRenderer.invoke(IPC.mcpSave, servers),
+  mcpList: (workspace?: string) => ipcRenderer.invoke(IPC.mcpList, { workspace }),
+  mcpSave: (workspace: string, servers: Array<McpServer & { enabled?: boolean }>) =>
+    ipcRenderer.invoke(IPC.mcpSave, { workspace, servers }),
+  skillsList: (): Promise<SkillInfo[]> => ipcRenderer.invoke(IPC.skillsList),
+  setSkillEnabled: (id: string, scope: string, enabled: boolean): Promise<{ ok: boolean; error?: string }> =>
+    ipcRenderer.invoke(IPC.skillsSetEnabled, { id, scope, enabled }),
+  listProjects: (): Promise<string[]> => ipcRenderer.invoke(IPC.projectsList),
+  addProject: (path: string): Promise<string[]> => ipcRenderer.invoke(IPC.projectsAdd, { path }),
   listModels: () => ipcRenderer.invoke(IPC.listModels),
   channelStatus: () => ipcRenderer.invoke(IPC.channelStatus),
   checkCliUpdate: () => ipcRenderer.invoke(IPC.checkCliUpdate),

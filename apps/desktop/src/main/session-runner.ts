@@ -1,6 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { createInterface } from "node:readline";
-import { parseEnvelopeLine, toAppEvent, type AppEvent, type StartTurnRequest } from "@muse/protocol";
+import { parseEnvelopeLine, toAppEvent, type AppEvent, type AppSettings, type StartTurnRequest } from "@muse/protocol";
 import { locateMuse } from "./cli-locator.js";
 
 export { locateMuse } from "./cli-locator.js";
@@ -18,7 +18,7 @@ export class SessionRunner {
 
   get running(): boolean { return this.child !== null; }
 
-  async startTurn(req: StartTurnRequest, env: NodeJS.ProcessEnv): Promise<void> {
+  async startTurn(req: StartTurnRequest, env: NodeJS.ProcessEnv, settings?: AppSettings): Promise<void> {
     if (this.child) throw new Error("turn already running");
     const bin = await locateMuse();
     const args = ["exec", "--json", "--workspace", req.workspace];
@@ -26,9 +26,13 @@ export class SessionRunner {
     if (req.provider === "openrouter") {
       args.push("--provider", "meta", "--base-url", env.MUSE_ADAPTER_URL!);
     }
-    if (req.model) args.push("--model", req.model);
+    const model = req.model ?? settings?.model;
+    if (model) args.push("--model", model);
+    if (settings?.effort) args.push("--reasoning-effort", settings.effort);
     if (req.sessionId) args.push("--session-id", req.sessionId);
     if (req.trusted) args.push("--trust-workspace", "--approval-mode", "never");
+    else if (settings?.yolo) args.push("--yolo");
+    else if (settings?.approvalMode) args.push("--approval-mode", settings.approvalMode);
     args.push(req.prompt);
 
     const childEnv = { ...env };
