@@ -1,6 +1,6 @@
 import { createStore } from "zustand/vanilla";
 import { useStore } from "zustand";
-import type { AppEvent, AppSettings, SessionSummary } from "@muse/protocol";
+import type { AppEvent, AppSettings, SessionSummary, OpenedSession } from "@muse/protocol";
 import { api, type MuseBridge } from "./api";
 
 export interface TurnTask { id: string; phase: string; summary?: string; taskKind?: string }
@@ -13,17 +13,23 @@ export interface Turn {
   stderrTail?: string;
 }
 
+export type AppView = "chat" | "mcp" | "skills" | "settings";
+
 export interface AppState {
   settings: AppSettings | null;
   sessions: SessionSummary[];
   projects: string[];
   activeProject: string | null; // null = all
   activeSessionId: string | null;
+  view: AppView;
   turns: Turn[];
   streaming: boolean;
   _apply(e: AppEvent): void;
   send(prompt: string): Promise<void>;
   newChat(): void;
+  setView(v: AppView): void;
+  openSession(sessionId: string): Promise<void>;
+  deleteSession(sessionId: string): Promise<void>;
   loadSettings(): Promise<void>;
   saveSettings(s: AppSettings): Promise<void>;
   refreshSessions(): Promise<void>;
@@ -41,6 +47,7 @@ export function createAppStore(bridge: MuseBridge) {
     projects: [],
     activeProject: null,
     activeSessionId: null,
+    view: "chat" as AppView,
     turns: [],
     streaming: false,
 
@@ -105,7 +112,23 @@ export function createAppStore(bridge: MuseBridge) {
       }
     },
 
-    newChat() { set({ activeSessionId: null, turns: [] }); },
+    newChat() { set({ activeSessionId: null, turns: [], view: "chat" }); },
+    setView(v: AppView) { set({ view: v }); },
+    async openSession(sessionId: string) {
+      const opened: OpenedSession = await bridge.openSession(sessionId);
+      set({
+        activeSessionId: sessionId,
+        view: "chat",
+        turns: opened.turns.map((t) => ({
+          id: crypto.randomUUID(), prompt: t.prompt, text: t.text, tasks: [], status: "completed" as const,
+        })),
+      });
+    },
+    async deleteSession(sessionId: string) {
+      await bridge.deleteSession(sessionId);
+      if (get().activeSessionId === sessionId) set({ activeSessionId: null, turns: [] });
+      await get().refreshSessions();
+    },
     async loadSettings() { set({ settings: await bridge.getSettings() }); },
     async saveSettings(s: AppSettings) { await bridge.setSettings(s); set({ settings: s }); },
     async refreshSessions() { set({ sessions: await bridge.listSessions() }); },

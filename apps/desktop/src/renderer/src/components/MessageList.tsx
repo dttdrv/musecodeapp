@@ -20,7 +20,10 @@ function AssistantActions() {
 // Memoized: during streaming only the last Turn object changes identity,
 // so completed turns skip re-render on every text_delta.
 const TurnView = memo(function TurnView({ turn }: { turn: Turn }) {
-  const [showThinking, setShowThinking] = useState(false);
+  // Activity expands live while the turn runs; completed turns start collapsed.
+  const [expanded, setExpanded] = useState(turn.status === "running");
+  const running = turn.status === "running";
+  const showTasks = turn.tasks.length > 0 && (running || expanded);
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
@@ -29,17 +32,20 @@ const TurnView = memo(function TurnView({ turn }: { turn: Turn }) {
       <div className="space-y-2">
         <div className="flex items-center gap-2">
           <MetaGlyph size={18} />
-          {turn.tasks.length > 0 && (
-            <button onClick={() => setShowThinking(!showThinking)}
+          {turn.tasks.length > 0 && !running && (
+            <button onClick={() => setExpanded(!expanded)}
               className="flex items-center gap-1 text-[14px] text-secondary hover-fade hover:text-primary-text cursor-pointer">
-              {showThinking ? "Hide thinking" : "Show thinking"}
-              <ChevronRight size={14} strokeWidth={1.5} className={showThinking ? "rotate-90 transition-transform" : "transition-transform"} />
+              {expanded ? "Hide activity" : `Show activity (${turn.tasks.length})`}
+              <ChevronRight size={14} strokeWidth={1.5} className={expanded ? "rotate-90 transition-transform" : "transition-transform"} />
             </button>
           )}
+          {running && turn.tasks.length > 0 && (
+            <span className="text-[14px] text-secondary">Working…</span>
+          )}
         </div>
-        {showThinking && turn.tasks.map((t) => <TaskCard key={t.id} task={t} />)}
+        {showTasks && turn.tasks.map((t) => <TaskCard key={t.id} task={t} />)}
         {turn.text && <div className="text-[16px] leading-[27px] whitespace-pre-wrap">{turn.text}</div>}
-        {turn.status === "running" && !turn.text && (
+        {running && !turn.text && turn.tasks.length === 0 && (
           <div className="flex items-center gap-2 text-secondary text-[14px]">
             <ThinkingRing size={16} /> Thinking…
           </div>

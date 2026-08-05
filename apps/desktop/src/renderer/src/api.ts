@@ -1,4 +1,4 @@
-import type { AppEvent, AppSettings, SessionSummary, ChannelInfo, StartTurnRequest, ModelRow, McpServer, SkillInfo } from "@muse/protocol";
+import type { AppEvent, AppSettings, SessionSummary, ChannelInfo, StartTurnRequest, ModelRow, McpServer, SkillInfo, OpenedSession } from "@muse/protocol";
 
 export interface MuseBridge {
   startTurn(req: StartTurnRequest): Promise<void>;
@@ -17,6 +17,8 @@ export interface MuseBridge {
   setSkillEnabled(id: string, scope: string, enabled: boolean): Promise<{ ok: boolean; error?: string }>;
   listProjects(): Promise<string[]>;
   addProject(path: string): Promise<string[]>;
+  openSession(sessionId: string): Promise<OpenedSession>;
+  deleteSession(sessionId: string): Promise<{ ok: boolean }>;
   listModels(): Promise<ModelRow[]>;
   channelStatus(): Promise<ChannelInfo>;
   checkCliUpdate(): Promise<ChannelInfo>;

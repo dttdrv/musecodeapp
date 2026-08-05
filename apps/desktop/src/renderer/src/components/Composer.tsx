@@ -47,7 +47,7 @@ export function Composer({ value, onChange, listening, onMic }: {
           <Tooltip label={listening ? "Stop listening" : "Voice input"}>
             <button onClick={onMic}
               className={`w-8 h-8 grid place-items-center rounded-full hover-fade cursor-pointer
-                ${listening ? "meta-ring text-white" : "hover:bg-black/5 dark:hover:bg-white/10 text-secondary"}`}>
+                ${listening ? "bg-accent text-white" : "hover:bg-black/5 dark:hover:bg-white/10 text-secondary"}`}>
               <Mic size={16} strokeWidth={1.5} />
             </button>
           </Tooltip>

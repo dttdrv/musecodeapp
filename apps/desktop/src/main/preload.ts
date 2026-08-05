@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from "electron";
-import { IPC, type StartTurnRequest, type AppEvent, type AppSettings, type McpServer, type SkillInfo } from "@muse/protocol";
+import { IPC, type StartTurnRequest, type AppEvent, type AppSettings, type McpServer, type SkillInfo, type OpenedSession } from "@muse/protocol";
 
 contextBridge.exposeInMainWorld("muse", {
   startTurn: (req: StartTurnRequest) => ipcRenderer.invoke(IPC.startTurn, req),
@@ -15,6 +15,8 @@ contextBridge.exposeInMainWorld("muse", {
     return () => ipcRenderer.off(IPC.exit, l);
   },
   listSessions: () => ipcRenderer.invoke(IPC.listSessions),
+  openSession: (sessionId: string): Promise<OpenedSession> => ipcRenderer.invoke(IPC.sessionsOpen, sessionId),
+  deleteSession: (sessionId: string): Promise<{ ok: boolean }> => ipcRenderer.invoke(IPC.sessionsDelete, sessionId),
   exportSession: (sessionId: string) => ipcRenderer.invoke(IPC.exportSession, sessionId),
   getSettings: () => ipcRenderer.invoke(IPC.getSettings),
   setSettings: (s: AppSettings) => ipcRenderer.invoke(IPC.setSettings, s),

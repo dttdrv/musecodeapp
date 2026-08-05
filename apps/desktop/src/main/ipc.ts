@@ -9,7 +9,7 @@ import { IPC, type StartTurnRequest, type AppSettings, type McpServer } from "@m
 import { SessionRunner } from "./session-runner.js";
 import { locateMuse } from "./cli-locator.js";
 import { startAdapter, FREE_MODELS } from "./openrouter/server.js";
-import { appSettingsStore, listSessionSummaries } from "./config-store.js";
+import { appSettingsStore, listSessionSummaries, openSession, deleteSession } from "./config-store.js";
 import { channelStatus, checkCliUpdate, listMetaModels } from "./channel-service.js";
 import { readMcpServers, writeMcpServers } from "./mcp-config.js";
 import { listSkills, setSkillEnabled } from "./skills-service.js";
@@ -45,6 +45,8 @@ export function registerIpc(): void {
 
   ipcMain.handle(IPC.cancelTurn, () => runner?.cancel());
   ipcMain.handle(IPC.listSessions, () => listSessionSummaries());
+  ipcMain.handle(IPC.sessionsOpen, (_e, sessionId: string) => openSession(sessionId));
+  ipcMain.handle(IPC.sessionsDelete, (_e, sessionId: string) => deleteSession(sessionId));
   ipcMain.handle(IPC.exportSession, async (_e, sessionId: string) => {
     const bin = await locateMuse();
     const out = `/tmp/muse-export-${sessionId}.json`;

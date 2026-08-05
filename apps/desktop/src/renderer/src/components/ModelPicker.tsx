@@ -15,7 +15,15 @@ export function ModelPicker() {
     api.listModels().then(setModels).catch(() => setModels([]));
   }, [settings?.provider]);
 
-  if (!settings || settings.provider === "echo" || models.length === 0) return null;
+  if (!settings) return null;
+  if (settings.provider === "echo") {
+    return (
+      <span className="flex items-center gap-1 rounded-full px-3 h-8 text-[13px] font-medium border border-divider text-secondary">
+        echo · offline
+      </span>
+    );
+  }
+  if (models.length === 0) return null;
   const current = settings.model ?? models[0]?.id;
   return (
     <Popover align="start" side="up" trigger={

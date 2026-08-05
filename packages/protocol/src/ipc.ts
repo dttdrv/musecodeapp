@@ -7,6 +7,8 @@ export const IPC = {
   exit: "session:exit",
   listSessions: "history:list",
   exportSession: "history:export",
+  sessionsOpen: "sessions:open",
+  sessionsDelete: "sessions:delete",
   getSettings: "settings:get",
   setSettings: "settings:set",
   paymentGate: "settings:payment-gate",
@@ -73,6 +75,11 @@ export interface McpServer {
   command?: string;
   args?: string[];
   url?: string;
+}
+
+export interface OpenedSession {
+  sessionId: string;
+  turns: Array<{ prompt: string; text: string }>;
 }
 
 export interface ChannelInfo {

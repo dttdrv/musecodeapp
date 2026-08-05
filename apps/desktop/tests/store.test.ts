@@ -9,6 +9,8 @@ function fakeBridge(): MuseBridge {
     onEvent: () => () => {},
     onExit: () => () => {},
     listSessions: async () => [],
+    openSession: async () => ({ sessionId: "", turns: [] }),
+    deleteSession: async () => ({ ok: true }),
     exportSession: async () => ({}),
     getSettings: async () => ({ provider: "echo", workspace: "/tmp" }),
     setSettings: async () => {},

@@ -1,9 +1,9 @@
 import { app, safeStorage } from "electron";
 import { readFileSync, writeFileSync, renameSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
-import { readdir, stat, open } from "node:fs/promises";
+import { join, resolve, sep } from "node:path";
+import { readdir, stat, open, readFile, rm } from "node:fs/promises";
 import { homedir } from "node:os";
-import type { AppSettings, SessionSummary } from "@muse/protocol";
+import type { AppSettings, SessionSummary, OpenedSession } from "@muse/protocol";
 
 export interface SettingsStore {
   load(): AppSettings;
@@ -94,8 +94,10 @@ async function readSummary(dir: string, sessionId: string): Promise<SessionSumma
   return summary;
 }
 
+const SESSIONS_ROOT = join(homedir(), ".local", "share", "muse", "sessions");
+
 export async function listSessionSummaries(): Promise<SessionSummary[]> {
-  const root = join(homedir(), ".local", "share", "muse", "sessions");
+  const root = SESSIONS_ROOT;
   const dirs: { dir: string; sessionId: string }[] = [];
   async function walk(dir: string, depth: number): Promise<void> {
     if (depth > 4) return;
@@ -111,4 +113,64 @@ export async function listSessionSummaries(): Promise<SessionSummary[]> {
   await walk(root, 1);
   const out = await Promise.all(dirs.map((d) => readSummary(d.dir, d.sessionId)));
   return out.sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
+// Locate sessions/YYYY/MM/DD/<sessionId>/ (same depth layout as the summary walk).
+async function findSessionDir(sessionId: string): Promise<string | null> {
+  async function walk(dir: string, depth: number): Promise<string | null> {
+    if (depth > 4) return null;
+    let entries;
+    try { entries = await readdir(dir, { withFileTypes: true }); } catch { return null; }
+    for (const e of entries) {
+      if (!e.isDirectory()) continue;
+      const p = join(dir, e.name);
+      if (depth === 4) { if (e.name === sessionId) return p; }
+      else {
+        const hit = await walk(p, depth + 1);
+        if (hit) return hit;
+      }
+    }
+    return null;
+  }
+  return walk(SESSIONS_ROOT, 1);
+}
+
+// Reconstruct turns from the full session.jsonl: a turn starts at each
+// runtime.command_intake.received; assistant text comes from run events
+// with event.kind "assistant_message_committed" (joined with \n\n).
+export async function openSession(sessionId: string): Promise<OpenedSession> {
+  const dir = await findSessionDir(sessionId);
+  if (!dir) throw new Error(`session not found: ${sessionId}`);
+  const turns: OpenedSession["turns"] = [];
+  let raw = "";
+  try { raw = await readFile(join(dir, "session.jsonl"), "utf8"); } catch { /* missing log → empty turns */ }
+  for (const line of raw.split("\n")) {
+    if (!line) continue;
+    let rec: any;
+    try { rec = JSON.parse(line); } catch { continue; } // tolerate corrupt lines
+    const p = rec?.payload;
+    if (rec?.payload_type === "runtime.command_intake.received") {
+      const prompt = p?.record?.command?.prompt;
+      if (typeof prompt === "string") turns.push({ prompt, text: "" });
+    } else if (rec?.payload_type === "runtime.session" && p?.kind === "run" && p?.event?.kind === "assistant_message_committed") {
+      const text = p.event.text;
+      if (typeof text === "string" && turns.length > 0) {
+        const t = turns[turns.length - 1];
+        t.text = t.text ? `${t.text}\n\n${text}` : text;
+      }
+    }
+  }
+  return { sessionId, turns };
+}
+
+export async function deleteSession(sessionId: string): Promise<{ ok: boolean }> {
+  const dir = await findSessionDir(sessionId);
+  if (!dir) throw new Error(`session not found: ${sessionId}`);
+  const resolved = resolve(dir);
+  const root = resolve(SESSIONS_ROOT);
+  if (resolved !== root && !resolved.startsWith(root + sep)) {
+    throw new Error(`refusing to delete path outside sessions root: ${resolved}`);
+  }
+  await rm(resolved, { recursive: true, force: true });
+  return { ok: true };
 }

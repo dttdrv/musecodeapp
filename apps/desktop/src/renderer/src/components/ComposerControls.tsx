@@ -7,7 +7,6 @@ const EFFORTS: ReasoningEffort[] = ["none", "minimal", "low", "medium", "high", 
 
 const MODES: { id: ApprovalMode; label: string; hint: string }[] = [
   { id: "on-request", label: "Supervised", hint: "Approves sensitive tool calls (default)" },
-  { id: "untrusted", label: "Untrusted", hint: "Asks before every tool call" },
   { id: "never", label: "Bypass permissions", hint: "Never asks — tools run immediately" },
 ];
 

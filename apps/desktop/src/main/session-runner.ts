@@ -26,13 +26,16 @@ export class SessionRunner {
     if (req.provider === "openrouter") {
       args.push("--provider", "meta", "--base-url", env.MUSE_ADAPTER_URL!);
     }
+    // --model/--reasoning-effort are rejected with --provider echo (Meta-only flags).
     const model = req.model ?? settings?.model;
-    if (model) args.push("--model", model);
-    if (settings?.effort) args.push("--reasoning-effort", settings.effort);
+    if (model && req.provider !== "echo") args.push("--model", model);
+    if (settings?.effort && req.provider !== "echo") args.push("--reasoning-effort", settings.effort);
     if (req.sessionId) args.push("--session-id", req.sessionId);
-    if (req.trusted) args.push("--trust-workspace", "--approval-mode", "never");
+    // muse exec has no --approval-mode (TUI-only); headless mapping:
+    // yolo → --yolo, "never" → --disable-approval, on-request/untrusted → CLI default.
+    if (req.trusted) args.push("--trust-workspace", "--disable-approval");
     else if (settings?.yolo) args.push("--yolo");
-    else if (settings?.approvalMode) args.push("--approval-mode", settings.approvalMode);
+    else if (settings?.approvalMode === "never") args.push("--disable-approval");
     args.push(req.prompt);
 
     const childEnv = { ...env };
