@@ -20,10 +20,12 @@ function AssistantActions() {
 // Memoized: during streaming only the last Turn object changes identity,
 // so completed turns skip re-render on every text_delta.
 const TurnView = memo(function TurnView({ turn }: { turn: Turn }) {
-  // Activity expands live while the turn runs; completed turns start collapsed.
-  const [expanded, setExpanded] = useState(turn.status === "running");
+  // Activity expands live while running, collapses on completion;
+  // once the user toggles, their choice sticks.
+  const [userToggled, setUserToggled] = useState<boolean | null>(null);
   const running = turn.status === "running";
-  const showTasks = turn.tasks.length > 0 && (running || expanded);
+  const expanded = userToggled ?? running;
+  const showTasks = turn.tasks.length > 0 && expanded;
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
@@ -33,7 +35,7 @@ const TurnView = memo(function TurnView({ turn }: { turn: Turn }) {
         <div className="flex items-center gap-2">
           <MetaGlyph size={18} />
           {turn.tasks.length > 0 && !running && (
-            <button onClick={() => setExpanded(!expanded)}
+            <button onClick={() => setUserToggled(!expanded)}
               className="flex items-center gap-1 text-[14px] text-secondary hover-fade hover:text-primary-text cursor-pointer">
               {expanded ? "Hide activity" : `Show activity (${turn.tasks.length})`}
               <ChevronRight size={14} strokeWidth={1.5} className={expanded ? "rotate-90 transition-transform" : "transition-transform"} />
