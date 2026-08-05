@@ -24,6 +24,7 @@ function fakeBridge(): MuseBridge {
     addProject: async () => [],
     listModels: async () => [],
     channelStatus: async () => { throw new Error("offline"); },
+    cliVersion: async () => "unknown",
     checkCliUpdate: async () => { throw new Error("offline"); },
     appUpdateCheck: async () => ({ status: "dev-mode" }),
     voiceStart: async () => {},

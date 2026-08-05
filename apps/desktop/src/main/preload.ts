@@ -32,6 +32,7 @@ contextBridge.exposeInMainWorld("muse", {
   addProject: (path: string): Promise<string[]> => ipcRenderer.invoke(IPC.projectsAdd, { path }),
   listModels: () => ipcRenderer.invoke(IPC.listModels),
   channelStatus: () => ipcRenderer.invoke(IPC.channelStatus),
+  cliVersion: (): Promise<string> => ipcRenderer.invoke(IPC.cliVersion),
   checkCliUpdate: () => ipcRenderer.invoke(IPC.checkCliUpdate),
   appUpdateCheck: () => ipcRenderer.invoke(IPC.appUpdateCheck),
   voiceStart: () => ipcRenderer.invoke(IPC.voiceStart),

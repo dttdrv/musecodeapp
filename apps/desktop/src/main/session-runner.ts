@@ -7,6 +7,38 @@ export { locateMuse } from "./cli-locator.js";
 
 const STDERR_TAIL_LINES = 20;
 
+export function buildExecArgs(req: StartTurnRequest, env: NodeJS.ProcessEnv, settings?: AppSettings): string[] {
+  const args = ["exec", "--json", "--workspace", req.workspace];
+  if (req.provider === "echo") args.push("--provider", "echo");
+  if (req.provider === "openrouter") {
+    args.push("--provider", "meta", "--base-url", env.MUSE_ADAPTER_URL!);
+  }
+  // Everything below is rejected with --provider echo (Meta-only flags).
+  const meta = req.provider !== "echo";
+  const model = req.model ?? settings?.model;
+  if (model && meta) args.push("--model", model);
+  if (settings?.effort && meta) args.push("--reasoning-effort", settings.effort);
+  if (meta && settings?.parallelToolCalls === true) args.push("--parallel-tool-calls");
+  if (meta && settings?.parallelToolCalls === false) args.push("--no-parallel-tool-calls");
+  if (meta && settings?.maxModelSteps && settings.maxModelSteps > 0) args.push("--max-model-steps", String(settings.maxModelSteps));
+  if (meta && settings?.maxToolOutputKb && settings.maxToolOutputKb > 0) args.push("--max-tool-output-bytes", String(settings.maxToolOutputKb * 1024));
+  if (meta && settings?.disableSandbox) args.push("--disable-sandbox");
+  if (meta && settings?.sandboxNetwork && settings.sandboxNetwork !== "proxy-only") args.push("--sandbox-network", settings.sandboxNetwork);
+  if (meta && settings?.disableWrite) args.push("--disable-write");
+  if (meta && settings?.disableShell) args.push("--disable-shell");
+  if (meta && settings?.disableWebTools) args.push("--disable-web-tools");
+  if (meta && settings?.worktreeMode && settings.worktreeMode !== "off") args.push("--worktree", settings.worktreeMode);
+  if (meta && settings?.worktreeBase?.trim()) args.push("--worktree-base", settings.worktreeBase.trim());
+  if (req.sessionId) args.push("--session-id", req.sessionId);
+  // muse exec has no --approval-mode (TUI-only); headless mapping:
+  // yolo → --yolo, "never" → --disable-approval, on-request/untrusted → CLI default.
+  if (req.trusted) args.push("--trust-workspace", "--disable-approval");
+  else if (settings?.yolo) args.push("--yolo");
+  else if (settings?.approvalMode === "never") args.push("--disable-approval");
+  args.push(req.prompt);
+  return args;
+}
+
 export class SessionRunner {
   private child: ChildProcess | null = null;
   constructor(
@@ -21,22 +53,7 @@ export class SessionRunner {
   async startTurn(req: StartTurnRequest, env: NodeJS.ProcessEnv, settings?: AppSettings): Promise<void> {
     if (this.child) throw new Error("turn already running");
     const bin = await locateMuse();
-    const args = ["exec", "--json", "--workspace", req.workspace];
-    if (req.provider === "echo") args.push("--provider", "echo");
-    if (req.provider === "openrouter") {
-      args.push("--provider", "meta", "--base-url", env.MUSE_ADAPTER_URL!);
-    }
-    // --model/--reasoning-effort are rejected with --provider echo (Meta-only flags).
-    const model = req.model ?? settings?.model;
-    if (model && req.provider !== "echo") args.push("--model", model);
-    if (settings?.effort && req.provider !== "echo") args.push("--reasoning-effort", settings.effort);
-    if (req.sessionId) args.push("--session-id", req.sessionId);
-    // muse exec has no --approval-mode (TUI-only); headless mapping:
-    // yolo → --yolo, "never" → --disable-approval, on-request/untrusted → CLI default.
-    if (req.trusted) args.push("--trust-workspace", "--disable-approval");
-    else if (settings?.yolo) args.push("--yolo");
-    else if (settings?.approvalMode === "never") args.push("--disable-approval");
-    args.push(req.prompt);
+    const args = buildExecArgs(req, env, settings);
 
     const childEnv = { ...env };
     delete childEnv.MUSE_NO_AUTO_UPDATE; // never fight the launcher's self-update

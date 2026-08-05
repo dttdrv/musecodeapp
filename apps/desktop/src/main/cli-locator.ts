@@ -1,4 +1,5 @@
 import { access } from "node:fs/promises";
+import { execFile } from "node:child_process";
 import { delimiter, join } from "node:path";
 import { homedir } from "node:os";
 
@@ -17,4 +18,19 @@ export async function locateMuse(): Promise<string> {
     try { await access(c); return c; } catch { /* next */ }
   }
   throw new MuseNotFoundError();
+}
+
+export async function cliVersion(): Promise<string> {
+  try {
+    const bin = await locateMuse();
+    const out = await new Promise<string>((resolve, reject) => {
+      execFile(bin, ["-V"], { timeout: 5000 }, (err, stdout) => {
+        if (err) reject(err);
+        else resolve(stdout);
+      });
+    });
+    return out.trim() || "unknown";
+  } catch {
+    return "unknown";
+  }
 }

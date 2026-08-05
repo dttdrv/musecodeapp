@@ -7,7 +7,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { IPC, type StartTurnRequest, type AppSettings, type McpServer } from "@muse/protocol";
 import { SessionRunner } from "./session-runner.js";
-import { locateMuse } from "./cli-locator.js";
+import { locateMuse, cliVersion } from "./cli-locator.js";
 import { startAdapter, FREE_MODELS } from "./openrouter/server.js";
 import { appSettingsStore, listSessionSummaries, openSession, deleteSession } from "./config-store.js";
 import { channelStatus, checkCliUpdate, listMetaModels } from "./channel-service.js";
@@ -114,6 +114,7 @@ export function registerIpc(): void {
   });
 
   ipcMain.handle(IPC.channelStatus, () => channelStatus());
+  ipcMain.handle(IPC.cliVersion, () => cliVersion());
   ipcMain.handle(IPC.checkCliUpdate, async () => { await checkCliUpdate(); return channelStatus(); });
   ipcMain.handle(IPC.appUpdateCheck, () => checkAppUpdate());
   ipcMain.handle(IPC.voiceStart, (e) => voiceStart((t) => e.sender.send(IPC.voiceTranscript, t)));

@@ -21,6 +21,7 @@ export const IPC = {
   projectsList: "projects:list",
   projectsAdd: "projects:add",
   channelStatus: "updates:channel-status",
+  cliVersion: "updates:cli-version",
   checkCliUpdate: "updates:check-cli",
   appUpdateCheck: "updates:app-check",
   voiceStart: "voice:start",
@@ -59,6 +60,16 @@ export interface AppSettings {
   approvalMode?: ApprovalMode;
   yolo?: boolean;
   projects?: string[];
+  parallelToolCalls?: boolean;
+  maxModelSteps?: number;
+  maxToolOutputKb?: number;
+  disableSandbox?: boolean;
+  sandboxNetwork?: "restricted" | "enabled" | "proxy-only";
+  disableWrite?: boolean;
+  disableShell?: boolean;
+  disableWebTools?: boolean;
+  worktreeMode?: "off" | "create" | "existing";
+  worktreeBase?: string;
 }
 
 export interface SkillInfo {

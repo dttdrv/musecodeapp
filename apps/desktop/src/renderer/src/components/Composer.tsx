@@ -40,10 +40,10 @@ export function Composer({ value, onChange, listening, onMic }: {
             <Plus size={16} strokeWidth={1.5} />
           </button>
         </Tooltip>
-        <ModelPicker />
-        <EffortPicker />
         <ModePicker />
         <div className="ml-auto flex items-center gap-2">
+          <EffortPicker />
+          <ModelPicker />
           <Tooltip label={listening ? "Stop listening" : "Voice input"}>
             <button onClick={onMic}
               className={`w-8 h-8 grid place-items-center rounded-full hover-fade cursor-pointer

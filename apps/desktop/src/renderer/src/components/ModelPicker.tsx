@@ -5,6 +5,13 @@ import { useApp } from "../store";
 import { api } from "../api";
 import type { ModelRow } from "@muse/protocol";
 
+// Models the Muse CLI presents for the meta provider (fallback when the live
+// catalog fetch fails — e.g. billing not enabled or offline).
+const META_FALLBACK: ModelRow[] = [
+  { id: "muse-spark-1.2", label: "Spark 1.2", contributor: false },
+  { id: "muse-spark-1.2-contributor", label: "Spark 1.2 Contributor", contributor: true },
+];
+
 export function ModelPicker() {
   const settings = useApp((s) => s.settings);
   const saveSettings = useApp((s) => s.saveSettings);
@@ -12,7 +19,9 @@ export function ModelPicker() {
 
   useEffect(() => {
     if (settings?.provider === "echo") { setModels([]); return; }
-    api.listModels().then(setModels).catch(() => setModels([]));
+    api.listModels()
+      .then((rows) => setModels(rows.length > 0 ? rows : settings?.provider === "meta" ? META_FALLBACK : []))
+      .catch(() => setModels(settings?.provider === "meta" ? META_FALLBACK : []));
   }, [settings?.provider]);
 
   if (!settings) return null;
@@ -26,7 +35,7 @@ export function ModelPicker() {
   if (models.length === 0) return null;
   const current = settings.model ?? models[0]?.id;
   return (
-    <Popover align="start" side="up" trigger={
+    <Popover align="end" side="up" trigger={
       <button className="flex items-center gap-1 rounded-full px-3 h-8 text-[13px] font-medium border border-divider hover-fade hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer">
         {models.find((m) => m.id === current)?.label ?? current}
         <ChevronDown size={14} strokeWidth={1.5} />

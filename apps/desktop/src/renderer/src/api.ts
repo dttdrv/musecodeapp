@@ -21,6 +21,7 @@ export interface MuseBridge {
   deleteSession(sessionId: string): Promise<{ ok: boolean }>;
   listModels(): Promise<ModelRow[]>;
   channelStatus(): Promise<ChannelInfo>;
+  cliVersion(): Promise<string>;
   checkCliUpdate(): Promise<ChannelInfo>;
   appUpdateCheck(): Promise<{ status: string }>;
   voiceStart(): Promise<void>;
