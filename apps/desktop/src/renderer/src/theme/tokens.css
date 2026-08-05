@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-surface: #ffffff;
+  --color-fill: #f2f4f6;
+  --color-primary-text: #111112;
+  --color-secondary: #666a72;
+  --color-divider: #dfe2e5;
+  --color-accent: #0064e0;
+  --color-accent-deep: #0457cb;
+  --color-link: #0064e0;
+  --color-tonal-bg: #ecf5ff;
+  --color-tonal-text: #0457cb;
+  --color-destructive: #d31130;
+  --color-success: #147b29;
+  --color-tooltip: #333338;
+  --color-toast: #283943;
+  --color-code-bg: #272822;
+  --color-selected: #dbecff;
+  --radius-chip: 8px;
+  --radius-card: 16px;
+  --radius-dialog: 32px;
+  --shadow-elevated: 0 4px 12px rgba(17, 17, 18, 0.12);
+  --shadow-persistent: 0 6px 16px rgba(17, 17, 18, 0.16);
+}
+
+.dark {
+  --color-surface: #1f1f22;
+  --color-fill: #28292c;
+  --color-primary-text: #f2f4f6;
+  --color-secondary: #9fa4ab;
+  --color-divider: #494d53;
+  --color-accent: #0064e0; /* primary buttons stay Meta Blue in dark */
+  --color-accent-deep: #0082fb;
+  --color-link: #4ba9fe;
+  --color-tonal-bg: #182849;
+  --color-tonal-text: #78beff;
+  --color-destructive: #fb7d87;
+  --color-success: #3cbc22;
+  --color-selected: #393a40;
+}
+
+html, body, #root { height: 100%; }
+body {
+  background: var(--color-surface);
+  color: var(--color-primary-text);
+  font-family: "Optimistic AI VF", "Optimistic VF", Montserrat, Helvetica, Arial, "Noto Sans", sans-serif;
+  font-size: 15px;
+  line-height: 1.2667;
+  -webkit-font-smoothing: antialiased;
+}
+.mono { font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+.meta-gradient-text {
+  background: linear-gradient(135deg, #ff97e3 0%, #d14fe1 18%, #0050e2 40%, #0050e2 60%, #00ddf4 81%, #23f8cc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

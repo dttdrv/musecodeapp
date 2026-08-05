@@ -1,0 +1,43 @@
+import { useEffect, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { Popover } from "./ui/Popover";
+import { useApp } from "../store";
+import { api } from "../api";
+import type { ModelRow } from "@muse/protocol";
+
+export function ModelPicker() {
+  const settings = useApp((s) => s.settings);
+  const saveSettings = useApp((s) => s.saveSettings);
+  const [models, setModels] = useState<ModelRow[]>([]);
+
+  useEffect(() => {
+    if (settings?.provider === "echo") { setModels([]); return; }
+    api.listModels().then(setModels).catch(() => setModels([]));
+  }, [settings?.provider]);
+
+  if (!settings || settings.provider === "echo" || models.length === 0) return null;
+  const current = settings.model ?? models[0]?.id;
+  return (
+    <Popover align="end" trigger={
+      <button className="flex items-center gap-1 rounded-card px-3 h-8 text-[13px] font-medium hover-fade hover:bg-fill cursor-pointer">
+        {models.find((m) => m.id === current)?.label ?? current}
+        <ChevronDown size={14} strokeWidth={1.5} />
+      </button>
+    }>
+      {models.map((m) => (
+        <button key={m.id}
+          onClick={() => void saveSettings({ ...settings, model: m.id })}
+          className="w-full text-left min-h-[44px] px-3 py-1.5 rounded-[12px] hover-fade hover:bg-fill cursor-pointer">
+          <div className="text-[13px] font-medium">{m.label}</div>
+          <div className="text-[11px] text-secondary">
+            {settings.provider === "openrouter"
+              ? "Free OpenRouter test model"
+              : m.contributor
+                ? "Contributor pricing · used to improve Meta products"
+                : "Standard · not used for training"}
+          </div>
+        </button>
+      ))}
+    </Popover>
+  );
+}

@@ -1,0 +1,19 @@
+@import "@fontsource/montserrat/400.css";
+@import "@fontsource/montserrat/500.css";
+@import "@fontsource/montserrat/600.css";
+@import "@fontsource/montserrat/700.css";
+
+/* Meta serves these with Access-Control-Allow-Origin: * (dev shortcut).
+   Production fallback is the bundled Montserrat above — Meta's own declared fallback. */
+@font-face {
+  font-family: "Optimistic VF";
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("https://static.xx.fbcdn.net/rsrc.php/yQ/r/-pkMfchyeAZ.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Optimistic AI VF";
+  font-display: swap;
+  font-weight: 300 800;
+  src: url("https://static.xx.fbcdn.net/rsrc.php/y4/r/KsNfEF_apC2.woff2") format("woff2-variations");
+}
