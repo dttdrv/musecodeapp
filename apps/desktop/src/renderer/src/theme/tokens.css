@@ -19,6 +19,10 @@
   --color-toast: #283943;
   --color-code-bg: #272822;
   --color-selected: #dbecff;
+  --color-bubble: #f2f4f6;
+  --color-composer: #f2f4f6;
+  --color-purple: #a855f7;
+  --color-purple-tile: #f3e8ff;
   --radius-chip: 8px;
   --radius-card: 16px;
   --radius-dialog: 32px;
@@ -26,20 +30,25 @@
   --shadow-persistent: 0 6px 16px rgba(17, 17, 18, 0.16);
 }
 
+/* Dark values measured live from meta.ai (2026-08-06) */
 .dark {
-  --color-surface: #1f1f22;
-  --color-fill: #28292c;
-  --color-primary-text: #f2f4f6;
-  --color-secondary: #9fa4ab;
-  --color-divider: #494d53;
-  --color-accent: #0064e0; /* primary buttons stay Meta Blue in dark */
-  --color-accent-deep: #0082fb;
+  --color-surface: #181819;
+  --color-fill: #28292b;
+  --color-primary-text: #ffffff;
+  --color-secondary: rgba(255, 255, 255, 0.55);
+  --color-divider: rgba(255, 255, 255, 0.12);
+  --color-accent: #1793ff;
+  --color-accent-deep: #0064e0;
   --color-link: #4ba9fe;
   --color-tonal-bg: #182849;
   --color-tonal-text: #78beff;
   --color-destructive: #fb7d87;
   --color-success: #3cbc22;
-  --color-selected: #393a40;
+  --color-selected: rgba(255, 255, 255, 0.1);
+  --color-bubble: #28292b;
+  --color-composer: rgba(56, 56, 56, 0.8);
+  --color-purple: #a855f7;
+  --color-purple-tile: rgba(168, 85, 247, 0.15);
 }
 
 html, body, #root { height: 100%; }
@@ -47,8 +56,8 @@ body {
   background: var(--color-surface);
   color: var(--color-primary-text);
   font-family: "Optimistic AI VF", "Optimistic VF", Montserrat, Helvetica, Arial, "Noto Sans", sans-serif;
-  font-size: 15px;
-  line-height: 1.2667;
+  font-size: 16px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 .mono { font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace; }

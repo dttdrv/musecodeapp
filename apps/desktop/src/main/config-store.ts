@@ -19,13 +19,13 @@ export function makeSettingsStore(dir: string, encrypt?: (s: string) => string, 
       try {
         const j = JSON.parse(readFileSync(file, "utf8"));
         return {
-          provider: j.provider ?? "meta",
+          provider: j.provider ?? "echo",
           model: j.model,
           workspace: j.workspace ?? process.cwd(),
           openrouterKey: j.openrouterKeyEnc ? dec(j.openrouterKeyEnc) : undefined,
         };
       } catch {
-        return { provider: "meta", workspace: process.cwd() };
+        return { provider: "echo", workspace: process.cwd() };
       }
     },
     save(s: AppSettings): void {

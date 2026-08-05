@@ -28,19 +28,28 @@ export function ChatView() {
     }
   }
 
+  const composer = (
+    <Composer value={composerText} onChange={setComposerText} listening={listening} onMic={() => void toggleMic()} />
+  );
+
   return (
-    <div className="flex-1 flex flex-col h-full min-w-0">
-      <header className="h-[52px] shrink-0 flex items-center gap-3 px-4 border-b border-divider"
-        style={{ WebkitAppRegion: "drag" } as any}>
-        <div style={{ WebkitAppRegion: "no-drag" } as any} className="flex items-center gap-3 ml-auto">
-          <TierBadge />
-          <ModelPicker />
-        </div>
-      </header>
+    <div className="flex-1 flex flex-col h-full min-w-0 relative">
+      <div className="absolute top-3 right-4 z-10 flex items-center gap-3"
+        style={{ WebkitAppRegion: "no-drag" } as any}>
+        <TierBadge />
+        <ModelPicker />
+      </div>
+      <div className="h-[52px] shrink-0" style={{ WebkitAppRegion: "drag" } as any} />
       <PaymentBanner />
       <UpdateNag />
-      {hasTurns ? <MessageList /> : <EmptyState />}
-      <Composer value={composerText} onChange={setComposerText} listening={listening} onMic={() => void toggleMic()} />
+      {hasTurns ? (
+        <>
+          <MessageList />
+          <div className="px-4 pb-4">{composer}</div>
+        </>
+      ) : (
+        <EmptyState composer={composer} />
+      )}
     </div>
   );
 }

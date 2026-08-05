@@ -1,41 +1,65 @@
-import { Plus, Settings } from "lucide-react";
+import { SquarePen, Search, Layers, Bell, Settings } from "lucide-react";
+import type { ReactNode } from "react";
 import { useApp } from "../store";
-import { Button } from "./ui/Button";
-import { ThinkingRing } from "./ThinkingRing";
+import { MetaGlyph } from "./MetaGlyph";
+import { clsx } from "./ui/clsx";
+
+function NavRow({ icon, label, shortcut, active, onClick }: {
+  icon: ReactNode; label: string; shortcut?: string; active?: boolean; onClick?: () => void;
+}) {
+  return (
+    <button onClick={onClick}
+      className={clsx("w-full flex items-center gap-3 h-9 px-3 rounded-[10px] text-[14px] hover-fade cursor-pointer",
+        active ? "bg-selected" : "hover:bg-black/5 dark:hover:bg-white/5")}>
+      <span className="text-secondary">{icon}</span>
+      <span className="truncate">{label}</span>
+      {shortcut && <span className="ml-auto text-[12px] text-secondary">{shortcut}</span>}
+    </button>
+  );
+}
 
 export function Sidebar({ onOpenSettings }: { onOpenSettings: () => void }) {
   const sessions = useApp((s) => s.sessions);
   const activeId = useApp((s) => s.activeSessionId);
   const newChat = useApp((s) => s.newChat);
   return (
-    <aside className="w-[280px] shrink-0 h-full flex flex-col border-r border-divider bg-surface">
-      <div className="h-[52px] shrink-0 flex items-center gap-2 px-4" style={{ WebkitAppRegion: "drag" } as any}>
-        <span className="ml-16" />
-        <ThinkingRing size={18} />
-        <span className="font-semibold text-[15px]">Muse Code</span>
-        <span className="text-[11px] text-secondary font-medium">BETA</span>
+    <aside className="w-[280px] shrink-0 h-full flex flex-col">
+      <div className="h-[52px] shrink-0 flex items-center px-4" style={{ WebkitAppRegion: "drag" } as any}>
+        <span className="ml-14" />
+        <MetaGlyph size={22} />
       </div>
-      <div className="px-3 pb-3">
-        <Button className="w-full" onClick={newChat}>
-          <Plus size={16} strokeWidth={1.5} /> New chat
-        </Button>
+      <nav className="px-2 space-y-0.5">
+        <NavRow icon={<SquarePen size={17} strokeWidth={1.5} />} label="New chat" shortcut="⇧⌘O" onClick={newChat} />
+        <NavRow icon={<Search size={17} strokeWidth={1.5} />} label="Search" shortcut="⌘K" />
+        <NavRow icon={<Layers size={17} strokeWidth={1.5} />} label="Sessions" active />
+      </nav>
+      <div className="mt-6 px-4 pb-1 flex items-center justify-between">
+        <span className="text-[12px] text-secondary">History</span>
       </div>
       <nav className="flex-1 overflow-y-auto px-2 space-y-0.5">
         {sessions.map((s) => (
           <button key={s.sessionId}
-            className={`w-full text-left min-h-[44px] px-3 rounded-card hover-fade flex items-center cursor-pointer
-              ${s.sessionId === activeId ? "bg-selected text-link" : "hover:bg-fill"}`}>
-            <span className="truncate text-[13px]">{s.title}</span>
+            className={clsx("w-full text-left h-8 px-3 rounded-[10px] text-[14px] hover-fade flex items-center cursor-pointer",
+              s.sessionId === activeId ? "bg-selected" : "hover:bg-black/5 dark:hover:bg-white/5")}>
+            <span className="truncate">{s.title}</span>
           </button>
         ))}
         {sessions.length === 0 && (
-          <p className="px-3 py-2 text-[13px] text-secondary">No sessions yet.</p>
+          <p className="px-3 py-1 text-[13px] text-secondary">No sessions yet.</p>
         )}
       </nav>
-      <div className="p-3 border-t border-divider">
-        <Button variant="ghost" className="w-full justify-start" onClick={onOpenSettings}>
-          <Settings size={16} strokeWidth={1.5} /> Settings
-        </Button>
+      <div className="p-2 flex items-center gap-2">
+        <button className="flex items-center gap-2 h-10 px-2 rounded-[10px] hover-fade hover:bg-black/5 dark:hover:bg-white/5 flex-1 min-w-0 cursor-pointer">
+          <span className="w-7 h-7 rounded-full meta-ring grid place-items-center text-[11px] font-semibold text-white shrink-0">D</span>
+          <span className="text-[14px] truncate">dttdrv</span>
+        </button>
+        <button className="w-8 h-8 grid place-items-center rounded-full hover-fade hover:bg-black/5 dark:hover:bg-white/10 text-secondary cursor-pointer">
+          <Bell size={16} strokeWidth={1.5} />
+        </button>
+        <button onClick={onOpenSettings}
+          className="w-8 h-8 grid place-items-center rounded-full hover-fade hover:bg-black/5 dark:hover:bg-white/10 text-secondary cursor-pointer">
+          <Settings size={16} strokeWidth={1.5} />
+        </button>
       </div>
     </aside>
   );
