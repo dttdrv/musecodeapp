@@ -53,9 +53,12 @@ export interface SessionSummary {
   model?: string;
 }
 
+export type ThemeMode = "system" | "light" | "dark";
+
 export interface AppSettings {
   model?: string;
   workspace: string;
+  theme?: ThemeMode;
   onboarded?: boolean;
   accountLabel?: string;
   projectsHidden?: string[];

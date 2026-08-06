@@ -19,6 +19,7 @@ export function makeSettingsStore(dir: string): SettingsStore {
         return {
           model: j.model,
           workspace: j.workspace ?? process.cwd(),
+          theme: j.theme,
           onboarded: j.onboarded,
           accountLabel: j.accountLabel,
           effort: j.effort ?? "high",
@@ -49,6 +50,7 @@ export function makeSettingsStore(dir: string): SettingsStore {
       writeFileSync(tmp, JSON.stringify({
         model: s.model,
         workspace: s.workspace,
+        theme: s.theme,
         onboarded: s.onboarded,
         accountLabel: s.accountLabel,
         effort: s.effort ?? "high",

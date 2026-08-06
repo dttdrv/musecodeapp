@@ -1,4 +1,4 @@
-import { ipcMain, BrowserWindow, shell, dialog } from "electron";
+import { ipcMain, BrowserWindow, shell, dialog, nativeTheme } from "electron";
 import { readFile } from "node:fs/promises";
 import { existsSync, statSync } from "node:fs";
 import { homedir } from "node:os";
@@ -33,6 +33,7 @@ function send(channel: string, payload: unknown): void {
 
 export function registerIpc(): void {
   const settings = appSettingsStore();
+  nativeTheme.themeSource = settings.load().theme ?? "system";
   const museConfigDir = join(homedir(), ".config", "muse");
 
   ipcMain.handle(IPC.startTurn, async (_e, req: StartTurnRequest) => {
@@ -52,7 +53,10 @@ export function registerIpc(): void {
   ipcMain.handle(IPC.sessionsOpen, (_e, sessionId: string) => openSession(sessionId));
   ipcMain.handle(IPC.sessionsDelete, (_e, sessionId: string) => deleteSession(sessionId));
   ipcMain.handle(IPC.getSettings, () => settings.load());
-  ipcMain.handle(IPC.setSettings, (_e, s: AppSettings) => settings.save(s));
+  ipcMain.handle(IPC.setSettings, (_e, s: AppSettings) => {
+    nativeTheme.themeSource = s.theme ?? "system";
+    settings.save(s);
+  });
 
   ipcMain.handle(IPC.paymentGate, async () => {
     try {

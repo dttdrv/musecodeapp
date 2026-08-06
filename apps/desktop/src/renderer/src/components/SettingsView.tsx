@@ -8,7 +8,7 @@ import { ModelPicker } from "./ModelPicker";
 import { useApp } from "../store";
 import { api } from "../api";
 import { clsx } from "./ui/clsx";
-import type { ApprovalMode } from "@muse/protocol";
+import type { ApprovalMode, ThemeMode } from "@muse/protocol";
 import { REASONING_EFFORTS } from "@muse/protocol";
 const APPROVAL_MODES: { id: ApprovalMode; label: string }[] = [
   { id: "on-request", label: "Supervised (default)" },
@@ -138,6 +138,16 @@ export function SettingsView() {
 
             {section === "model" && (
               <Card>
+                <Row label="Appearance" hint="Follow your Mac, or force light or dark."
+                  control={
+                    <div className="flex gap-1.5 flex-wrap justify-end">
+                      {(["system", "light", "dark"] as ThemeMode[]).map((t) => (
+                        <Pill key={t} active={(settings.theme ?? "system") === t}
+                          onClick={() => save({ theme: t })}
+                          label={t === "system" ? "System" : t === "light" ? "Light" : "Dark"} />
+                      ))}
+                    </div>
+                  } />
                 <Row label="Default model" hint="Used for new sessions; can be overridden per chat from the composer."
                   control={<ModelPicker />} />
                 <Row label="Reasoning effort" hint="How hard the model thinks before answering."
