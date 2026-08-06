@@ -2,7 +2,6 @@ import { memo, useEffect, useRef, useState } from "react";
 import { ThumbsUp, ThumbsDown, Copy, Share, ChevronRight } from "lucide-react";
 import { useApp, type Turn } from "../store";
 import { TaskCard } from "./TaskCard";
-import { ThinkingRing } from "./ThinkingRing";
 import { MetaGlyph } from "./MetaGlyph";
 
 function AssistantActions() {
@@ -33,7 +32,15 @@ const TurnView = memo(function TurnView({ turn }: { turn: Turn }) {
       </div>
       <div className="space-y-2">
         <div className="flex items-center gap-2">
-          <MetaGlyph size={18} />
+          <MetaGlyph size={18} active={running} />
+          {turn.thinking?.active && (
+            <span className="text-[14px] text-secondary">Thinking…</span>
+          )}
+          {!turn.thinking?.active && turn.thinking?.durationMs != null && (
+            <span className="text-[14px] text-secondary">
+              Thought for {Math.max(1, Math.round(turn.thinking.durationMs / 1000))}s
+            </span>
+          )}
           {turn.tasks.length > 0 && !running && (
             <button onClick={() => setUserToggled(!expanded)}
               className="flex items-center gap-1 text-[14px] text-secondary hover-fade hover:text-primary-text cursor-pointer">
@@ -41,15 +48,15 @@ const TurnView = memo(function TurnView({ turn }: { turn: Turn }) {
               <ChevronRight size={14} strokeWidth={1.5} className={expanded ? "rotate-90 transition-transform" : "transition-transform"} />
             </button>
           )}
-          {running && turn.tasks.length > 0 && (
+          {running && turn.tasks.length > 0 && !turn.thinking?.active && (
             <span className="text-[14px] text-secondary">Working…</span>
           )}
         </div>
         {showTasks && turn.tasks.map((t) => <TaskCard key={t.id} task={t} />)}
         {turn.text && <div className="text-[16px] leading-[27px] whitespace-pre-wrap">{turn.text}</div>}
-        {running && !turn.text && turn.tasks.length === 0 && (
+        {running && !turn.text && turn.tasks.length === 0 && !turn.thinking && (
           <div className="flex items-center gap-2 text-secondary text-[14px]">
-            <ThinkingRing size={16} /> Thinking…
+            Thinking…
           </div>
         )}
         {turn.status === "failed" && (

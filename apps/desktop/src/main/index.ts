@@ -4,7 +4,9 @@ import { writeFileSync } from "node:fs";
 import { registerIpc } from "./ipc.js";
 
 // MUSE_DRIVER=1: scripted click-through that screenshots every view (dev verification).
-const DRIVER = process.env.MUSE_DRIVER === "1";
+// MUSE_DRIVER=profile: isolated userData + no single-instance lock, no scripted flow (for CDP-driven tests).
+const DRIVER = !!process.env.MUSE_DRIVER;
+const DRIVE = process.env.MUSE_DRIVER === "1";
 if (DRIVER) app.setPath("userData", "/tmp/muse-driver-profile");
 
 const gotLock = DRIVER ? true : app.requestSingleInstanceLock();
@@ -54,7 +56,7 @@ function createWindow(): void {
     height: 800,
     minWidth: 800,
     minHeight: 560,
-    show: !DRIVER,
+    show: !DRIVE,
     titleBarStyle: "hiddenInset",
     trafficLightPosition: { x: 16, y: 16 },
     backgroundColor: "#1F1F22",
@@ -67,7 +69,7 @@ function createWindow(): void {
   });
   if (process.env.ELECTRON_RENDERER_URL) void win.loadURL(process.env.ELECTRON_RENDERER_URL);
   else void win.loadFile(join(__dirname, "../renderer/index.html"));
-  if (DRIVER) win.webContents.once("did-finish-load", () => void drive(win));
+  if (DRIVE) win.webContents.once("did-finish-load", () => void drive(win));
 }
 
 void app.whenReady().then(() => {

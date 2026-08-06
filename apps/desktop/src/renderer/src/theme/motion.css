@@ -21,14 +21,13 @@
   from { opacity: 0; transform: scale(0.96); }
   to { opacity: 1; transform: scale(1); }
 }
-.meta-ring {
-  background: conic-gradient(from var(--ring-a, 0deg),
-    #ff97e3, #d14fe1, #0050e2, #00ddf4, #23f8cc, #00ddf4, #0050e2, #d14fe1, #ff97e3);
-  animation: meta-spin var(--dur-ambient) linear infinite;
+.meta-glyph-active {
+  animation: meta-orbit 5s linear infinite, meta-breathe 2.4s var(--ease-organic) infinite alternate;
+  transform-origin: 50% 50%;
 }
-@property --ring-a { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
-@keyframes meta-spin { to { --ring-a: 360deg; } }
+@keyframes meta-orbit { to { transform: rotate(360deg); } }
+@keyframes meta-breathe { from { scale: 1; } to { scale: 1.12; } }
 @media (prefers-reduced-motion: reduce) {
-  .meta-ring { animation: none; }
+  .meta-glyph-active { animation: none; }
   .pop-in, .modal-in { animation-duration: 80ms; }
 }

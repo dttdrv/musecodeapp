@@ -1,6 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { createInterface } from "node:readline";
-import { parseEnvelopeLine, toAppEvent, type AppEvent, type AppSettings, type StartTurnRequest } from "@muse/protocol";
+import { parseEnvelopeLine, createAppEventMapper, type AppEvent, type AppSettings, type StartTurnRequest } from "@muse/protocol";
 import { locateMuse } from "./cli-locator.js";
 
 export { locateMuse } from "./cli-locator.js";
@@ -60,12 +60,13 @@ export class SessionRunner {
 
     const stderrLines: string[] = [];
     await new Promise<void>((resolve, reject) => {
+      const mapper = createAppEventMapper();
       this.child = spawn(bin, args, { env: childEnv, stdio: ["ignore", "pipe", "pipe"] });
       const rl = createInterface({ input: this.child.stdout! });
       rl.on("line", (line) => {
         const env = parseEnvelopeLine(line);
         if (!env) return;
-        const ev = toAppEvent(env);
+        const ev = mapper.map(env);
         if (ev) this.hooks.onEvent(ev);
       });
       this.child.stderr!.on("data", (d) => {

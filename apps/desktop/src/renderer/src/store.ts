@@ -3,12 +3,21 @@ import { useStore } from "zustand";
 import type { AppEvent, AppSettings, SessionSummary, OpenedSession } from "@muse/protocol";
 import { api, type MuseBridge } from "./api";
 
-export interface TurnTask { id: string; phase: string; summary?: string; taskKind?: string }
+export interface TurnTask {
+  id: string;
+  phase: string;
+  summary?: string;
+  taskKind?: string;
+  toolName?: string;
+  detail?: string;
+  statusMessage?: string;
+}
 export interface Turn {
   id: string;
   prompt: string;
   text: string;
   tasks: TurnTask[];
+  thinking?: { active: boolean; durationMs?: number };
   status: "running" | "completed" | "failed";
   stderrTail?: string;
 }
@@ -61,9 +70,21 @@ export function createAppStore(bridge: MuseBridge) {
         } else if (e.type === "task") {
           const tasks = [...cur.tasks];
           const i = tasks.findIndex((t) => t.id === e.taskId);
-          const next = { id: e.taskId, phase: e.phase, summary: e.summary, taskKind: e.taskKind };
-          if (i >= 0) tasks[i] = { ...tasks[i], ...next }; else tasks.push(next);
+          const next = {
+            id: e.taskId, phase: e.phase, summary: e.summary, taskKind: e.taskKind,
+            toolName: e.toolName, detail: e.detail, statusMessage: e.statusMessage,
+          };
+          if (i >= 0) {
+            const merged = { ...tasks[i], ...next };
+            // Don't let later sparse events erase enriched fields.
+            if (!next.summary) merged.summary = tasks[i].summary;
+            if (!next.detail) merged.detail = tasks[i].detail;
+            if (!next.statusMessage) merged.statusMessage = tasks[i].statusMessage;
+            tasks[i] = merged;
+          } else tasks.push(next);
           cur.tasks = tasks;
+        } else if (e.type === "thinking") {
+          cur.thinking = { active: e.active, durationMs: e.durationMs ?? (e.active ? undefined : cur.thinking?.durationMs) };
         } else if (e.type === "terminal") {
           cur.status = e.status;
           if (e.text && !cur.text) cur.text = e.text;

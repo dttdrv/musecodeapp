@@ -15,7 +15,7 @@ export function Popover({ trigger, children, align = "start", side = "down" }: {
     <div ref={ref} className="relative">
       <div onClick={() => setOpen((o) => !o)}>{trigger}</div>
       {open && (
-        <div className={clsx("absolute z-40 pop-in rounded-card bg-surface border border-divider shadow-elevated p-1 min-w-56",
+        <div onClick={() => setOpen(false)} className={clsx("absolute z-40 pop-in rounded-card bg-surface border border-divider shadow-elevated p-1 min-w-56",
           side === "up" ? "bottom-full mb-2" : "top-full mt-2",
           align === "end" ? "right-0" : "left-0")}>{children}</div>
       )}

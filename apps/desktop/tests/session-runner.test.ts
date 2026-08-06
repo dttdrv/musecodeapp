@@ -101,6 +101,10 @@ describe("SessionRunner (echo provider, real CLI)", () => {
       trusted: false,
     }, { ...process.env });
     expect(events.some((e) => e.type === "text_delta" && e.text.includes("echo:"))).toBe(true);
+    const thinking = events.filter((e) => e.type === "thinking");
+    expect(thinking[0]).toEqual({ type: "thinking", active: true });
+    expect(thinking.at(-1)).toMatchObject({ type: "thinking", active: false });
+    expect(events.filter((e) => e.type === "task")).toHaveLength(0); // echo run has only reminder/model tasks
     const terms = events.filter((e) => e.type === "terminal");
     expect(terms.at(-1)).toMatchObject({ type: "terminal", status: "completed" });
     expect(exitCode).toBe(0);

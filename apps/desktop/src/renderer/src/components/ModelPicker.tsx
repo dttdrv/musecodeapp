@@ -34,10 +34,14 @@ export function ModelPicker() {
   }
   if (models.length === 0) return null;
   const current = settings.model ?? models[0]?.id;
+  // Labels: live catalog first, then the known CLI models (covers contributor
+  // when the account catalog doesn't list it).
+  const labelOf = (id: string) =>
+    [...models, ...META_FALLBACK].find((m) => m.id === id)?.label ?? id;
   return (
     <Popover align="end" side="up" trigger={
       <button className="flex items-center gap-1 rounded-full px-3 h-8 text-[13px] font-medium border border-divider hover-fade hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer">
-        {models.find((m) => m.id === current)?.label ?? current}
+        {labelOf(current)}
         <ChevronDown size={14} strokeWidth={1.5} />
       </button>
     }>

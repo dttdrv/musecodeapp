@@ -5,7 +5,7 @@ export type Payload =
   | { kind: "session_run_linked"; runId: string }
   | { kind: "turn_input_user"; prompt: string }
   | { kind: "run_started"; prompt: string }
-  | { kind: "task_lifecycle"; phase: string; taskKind?: string; summary?: string }
+  | { kind: "task_lifecycle"; phase: string; taskId: string; taskKind?: string; event?: Record<string, any> }
   | { kind: "run_output_delta"; text: string }
   | { kind: "run_terminal"; terminal: string; text?: string; reason?: string | null }
   | { kind: "unknown" };
@@ -31,8 +31,9 @@ export function payloadKind(env: Envelope): Payload {
         return {
           kind: "task_lifecycle",
           phase: env.payload_type.slice("task.lifecycle.".length),
-          taskKind: p?.task_kind,
-          summary: p?.event?.summary ?? p?.summary,
+          taskId: String(p?.task_id ?? p?.event?.task_id ?? ""),
+          taskKind: p?.event?.task_kind ?? p?.task_kind,
+          event: p?.event && typeof p.event === "object" ? p.event : undefined,
         };
       }
       return { kind: "unknown" };

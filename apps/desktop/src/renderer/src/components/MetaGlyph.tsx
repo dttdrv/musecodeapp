@@ -1,24 +1,21 @@
-// The Meta AI glyph: six-petal asterisk filled with the official AI gradient.
-export function MetaGlyph({ size = 24 }: { size?: number }) {
-  const id = `mg-${size}`;
+import logoUrl from "../assets/meta-ai-logo.svg";
+
+// The official Meta AI logo (Wikimedia Commons, Meta_AI_Logo_(2026).svg).
+// `active` plays the meta.ai "thinking" orbit: slow rotation + gentle pulse.
+export function MetaGlyph({ size = 24, active = false, className = "" }: {
+  size?: number;
+  active?: boolean;
+  className?: string;
+}) {
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-label="Meta AI">
-      <defs>
-        <linearGradient id={id} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#FF97E3" />
-          <stop offset="18%" stopColor="#D14FE1" />
-          <stop offset="45%" stopColor="#7B5CFF" />
-          <stop offset="70%" stopColor="#0050E2" />
-          <stop offset="88%" stopColor="#00DDF4" />
-          <stop offset="100%" stopColor="#23F8CC" />
-        </linearGradient>
-      </defs>
-      <g fill={`url(#${id})`}>
-        {[0, 60, 120].map((deg) => (
-          <ellipse key={deg} cx="50" cy="50" rx="46" ry="17"
-            transform={`rotate(${deg} 50 50)`} />
-        ))}
-      </g>
-    </svg>
+    <img
+      src={logoUrl}
+      width={size}
+      height={size}
+      aria-label="Meta AI"
+      draggable={false}
+      className={`shrink-0 select-none ${active ? "meta-glyph-active" : ""} ${className}`}
+      style={{ width: size, height: size }}
+    />
   );
 }

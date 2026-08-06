@@ -271,11 +271,21 @@ export function SettingsView() {
             <Section id="updates" title="CLI & updates">
               <Row label="Muse CLI" hint={cliVersion}
                 control={<Button size="sm" variant="secondary"
-                  onClick={() => void api.checkCliUpdate().then((r) =>
-                    setCliUpdate(r.updateAvailable ? `Update available: ${r.version} (${r.urgency})` : `Up to date (${r.installedVersion})`))}>
+                  onClick={() => void api.channelStatus().then((r) =>
+                    setCliUpdate(r.updateAvailable ? `Update available: ${r.version}` : `Up to date (${r.installedVersion})`))}>
                   Check CLI update
                 </Button>} />
-              {cliUpdate && <div className="px-4 py-2 text-[12px] text-secondary">{cliUpdate}</div>}
+              {cliUpdate && (
+                <div className="px-4 py-2 text-[12px] text-secondary flex items-center gap-2">
+                  <span>{cliUpdate}</span>
+                  {cliUpdate.startsWith("Update available") && (
+                    <button className="text-accent hover:underline cursor-pointer"
+                      onClick={() => { setCliUpdate("Updating CLI…"); void api.checkCliUpdate().then((r) => setCliUpdate(r.updateAvailable ? "Update failed — try again" : `Updated to ${r.installedVersion}`)); }}>
+                      Update now
+                    </button>
+                  )}
+                </div>
+              )}
               <Row label="Muse Code App" hint="Version 0.1.0 · updates via GitHub Releases"
                 control={<Button size="sm" variant="secondary"
                   onClick={() => void api.appUpdateCheck().then((r) => setUpdateStatus(r.status))}>

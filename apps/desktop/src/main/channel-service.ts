@@ -26,7 +26,7 @@ export async function channelStatus(): Promise<ChannelInfo> {
   try {
     installed = (await readFile(join(homedir(), ".local", "bin", ".muse-version"), "utf8")).trim();
   } catch { /* not installed via launcher */ }
-  const res = await fetch(CHANNEL_URL);
+  const res = await fetch(CHANNEL_URL, { signal: AbortSignal.timeout(8000) });
   if (!res.ok) throw new Error(`channel fetch failed: ${res.status}`);
   return parseChannel(await res.json(), installed);
 }
@@ -50,6 +50,7 @@ export async function listMetaModels(): Promise<ModelRow[]> {
   if (!token) return [];
   const res = await fetch(MODELS_URL, {
     headers: { authorization: `Bearer ${token}`, "x-api-version": "1.0.0" },
+    signal: AbortSignal.timeout(8000),
   });
   if (!res.ok) return [];
   const j: any = await res.json();
