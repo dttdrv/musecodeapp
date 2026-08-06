@@ -1,0 +1,17 @@
+appId: com.musecode.desktop
+productName: Muse Code
+directories:
+  output: ../../dist
+files:
+  - out/**
+  - package.json
+mac:
+  category: public.app-category.developer-tools
+  icon: build/icon.icns
+  hardenedRuntime: true
+  identity: null
+  target:
+    - dmg
+    - zip
+dmg:
+  title: Muse Code

@@ -11,23 +11,25 @@
   "dependencies": {
     "@fontsource/montserrat": "^5.2.5",
     "@muse/protocol": "*",
-    "electron": "^38.0.0",
-    "electron-vite": "^5.0.0",
+    "electron-updater": "^6.8.9",
     "lucide-react": "^0.545.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "ws": "^8.18.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
     "zustand": "^5.0.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
-    "@types/ws": "^8.18.1",
     "@vitejs/plugin-react": "^5.2.0",
+    "electron": "38.8.6",
     "electron-builder": "^26.15.3",
-    "electron-updater": "^6.8.9",
+    "electron-vite": "^5.0.0",
     "tailwindcss": "^4.3.3",
     "vite": "^7.0.0"
-  }
+  },
+  "description": "Unofficial desktop client for the Muse Code CLI",
+  "author": "Deyan Todorov"
 }

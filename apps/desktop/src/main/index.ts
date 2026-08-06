@@ -33,19 +33,13 @@ async function drive(win: BrowserWindow): Promise<void> {
   await clickByText("Generation"); await sleep(800); await shot("03-settings-generation");
   await clickByText("Back to app"); await sleep(600);
   await clickByText("New chat"); await sleep(1000);
-  // Send an echo turn end-to-end.
-  await win.webContents.executeJavaScript(`
-    const ta = document.querySelector("textarea");
-    const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value").set;
-    setter.call(ta, "driver smoke turn");
-    ta.dispatchEvent(new Event("input", { bubbles: true }));
-    ta.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-    "ok"`);
-  await sleep(4000); await shot("05-echo-turn");
+  await shot("05-new-chat");
   // Open the first history session, if any.
-  const opened = await win.webContents.executeJavaScript(
-    `[...document.querySelectorAll("button")].filter((b) => b.className.includes("pl-7") || b.className.includes("text-left h-8"))[0]?.click() ?? "none"`);
-  log(`session open click: ${JSON.stringify(opened)}`);
+  const titles = await win.webContents.executeJavaScript(
+    `window.muse.listSessions().then((s) => s.slice(0, 3).map((x) => x.title))`);
+  log(`session titles: ${JSON.stringify(titles)}`);
+  await win.webContents.executeJavaScript(
+    `[...document.querySelectorAll("aside button")].find((b) => b.className.includes("pl-7"))?.click(); "ok"`);
   await sleep(1500); await shot("06-opened-session");
   log("done");
   app.quit();

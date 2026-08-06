@@ -15,7 +15,6 @@ describe("settings store", () => {
     const { dir, store } = tempStore();
     try {
       expect(store.load()).toEqual({
-        provider: "echo",
         workspace: process.cwd(),
         effort: "high",
         approvalMode: "on-request",
@@ -29,7 +28,6 @@ describe("settings store", () => {
     const { dir, store } = tempStore();
     try {
       const s: AppSettings = {
-        provider: "meta",
         workspace: "/tmp/ws",
         effort: "low",
         approvalMode: "never",
@@ -54,7 +52,7 @@ describe("settings store", () => {
   it("leaves unset generation fields undefined", () => {
     const { dir, store } = tempStore();
     try {
-      store.save({ provider: "echo", workspace: "/tmp/ws" });
+      store.save({ workspace: "/tmp/ws" });
       const loaded = store.load();
       expect(loaded.parallelToolCalls).toBeUndefined();
       expect(loaded.maxModelSteps).toBeUndefined();

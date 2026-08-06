@@ -1,9 +1,8 @@
 import { ChevronDown, Gauge, ShieldCheck } from "lucide-react";
 import { Popover } from "./ui/Popover";
 import { useApp } from "../store";
-import type { AppSettings, ApprovalMode, ReasoningEffort } from "@muse/protocol";
-
-const EFFORTS: ReasoningEffort[] = ["none", "minimal", "low", "medium", "high", "xhigh", "ultra"];
+import type { AppSettings, ApprovalMode } from "@muse/protocol";
+import { REASONING_EFFORTS } from "@muse/protocol";
 
 const MODES: { id: ApprovalMode; label: string; hint: string }[] = [
   { id: "on-request", label: "Supervised", hint: "Approves sensitive tool calls (default)" },
@@ -23,11 +22,11 @@ function Chip({ icon, label }: { icon: React.ReactNode; label: string }) {
 export function EffortPicker() {
   const settings = useApp((s) => s.settings);
   const saveSettings = useApp((s) => s.saveSettings);
-  if (!settings || settings.provider === "echo") return null;
+  if (!settings) return null;
   const current = settings.effort ?? "high";
   return (
-    <Popover align="start" side="up" trigger={<Chip icon={<Gauge size={14} strokeWidth={1.5} className="text-secondary" />} label={current} />}>
-      {EFFORTS.map((e) => (
+    <Popover align="start" trigger={<Chip icon={<Gauge size={14} strokeWidth={1.5} className="text-secondary" />} label={current} />}>
+      {REASONING_EFFORTS.map((e) => (
         <button key={e}
           onClick={() => void saveSettings({ ...settings, effort: e })}
           className="w-full text-left h-9 px-3 rounded-[12px] text-[13px] font-medium hover-fade hover:bg-fill cursor-pointer flex items-center justify-between">
@@ -46,7 +45,7 @@ export function ModePicker() {
   const current = settings.approvalMode ?? "on-request";
   const currentLabel = MODES.find((m) => m.id === current)?.label ?? current;
   return (
-    <Popover align="start" side="up" trigger={
+    <Popover align="start" trigger={
       <Chip icon={<ShieldCheck size={14} strokeWidth={1.5} className="text-secondary" />} label={currentLabel} />
     }>
       {MODES.map((m) => (

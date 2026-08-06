@@ -8,9 +8,8 @@ import { ModelPicker } from "./ModelPicker";
 import { useApp } from "../store";
 import { api } from "../api";
 import { clsx } from "./ui/clsx";
-import type { ApprovalMode, ProviderMode, ReasoningEffort } from "@muse/protocol";
-
-const EFFORTS: ReasoningEffort[] = ["none", "minimal", "low", "medium", "high", "xhigh", "ultra"];
+import type { ApprovalMode } from "@muse/protocol";
+import { REASONING_EFFORTS } from "@muse/protocol";
 const APPROVAL_MODES: { id: ApprovalMode; label: string }[] = [
   { id: "on-request", label: "Supervised (default)" },
   { id: "never", label: "Bypass permissions" },
@@ -107,7 +106,6 @@ export function SettingsView() {
 
   if (!settings) return null;
   const save = (patch: Partial<typeof settings>) => void saveSettings({ ...settings, ...patch });
-  const setProvider = (provider: ProviderMode) => save({ provider });
   const active = NAV.find((n) => n.id === section)!;
 
   return (
@@ -145,7 +143,7 @@ export function SettingsView() {
                 <Row label="Reasoning effort" hint="How hard the model thinks before answering."
                   control={
                     <div className="flex gap-1.5 flex-wrap justify-end">
-                      {EFFORTS.map((e) => (
+                      {REASONING_EFFORTS.map((e) => (
                         <Pill key={e} active={(settings.effort ?? "high") === e} onClick={() => save({ effort: e })} label={e} />
                       ))}
                     </div>
@@ -154,24 +152,17 @@ export function SettingsView() {
             )}
 
             {section === "generation" && (
-              <>
-                {settings.provider === "echo" && (
-                  <p className="text-[12px] text-secondary mb-4">
-                    Echo is offline — these flags apply to Meta/OpenRouter sessions.
-                  </p>
-                )}
-                <Card>
-                  <Row label="Parallel tool calls" hint="Let the model run multiple tools at once."
-                    control={<Toggle checked={settings.parallelToolCalls ?? true}
-                      onChange={(v) => save({ parallelToolCalls: v })} />} />
-                  <Row label="Max model steps" hint="Stop the run after this many model calls (empty = CLI default)."
-                    control={<NumberField value={settings.maxModelSteps} placeholder="default"
-                      onCommit={(v) => save({ maxModelSteps: v })} />} />
-                  <Row label="Max tool output (KB)" hint="Truncate individual tool results beyond this size."
-                    control={<NumberField value={settings.maxToolOutputKb} placeholder="default"
-                      onCommit={(v) => save({ maxToolOutputKb: v })} />} />
-                </Card>
-              </>
+              <Card>
+                <Row label="Parallel tool calls" hint="Let the model run multiple tools at once."
+                  control={<Toggle checked={settings.parallelToolCalls ?? true}
+                    onChange={(v) => save({ parallelToolCalls: v })} />} />
+                <Row label="Max model steps" hint="Stop the run after this many model calls (empty = CLI default)."
+                  control={<NumberField value={settings.maxModelSteps} placeholder="default"
+                    onCommit={(v) => save({ maxModelSteps: v })} />} />
+                <Row label="Max tool output (KB)" hint="Truncate individual tool results beyond this size."
+                  control={<NumberField value={settings.maxToolOutputKb} placeholder="default"
+                    onCommit={(v) => save({ maxToolOutputKb: v })} />} />
+              </Card>
             )}
 
             {section === "safety" && (
@@ -267,31 +258,8 @@ export function SettingsView() {
 
             {section === "provider" && (
               <Card>
-                <div className="px-1 py-3.5 space-y-3">
-                  <div className="text-[14px] font-medium">Backend</div>
-                  <div className="flex gap-2 flex-wrap">
-                    {(["meta", "openrouter", "echo"] as const).map((p) => (
-                      <Pill key={p} active={settings.provider === p} onClick={() => setProvider(p)}
-                        label={p === "meta" ? "Meta (pay-as-you-go)" : p === "openrouter" ? "OpenRouter (free test)" : "Echo (offline)"} />
-                    ))}
-                  </div>
-                  {settings.provider === "openrouter" && (
-                    <input type="password" placeholder="OpenRouter API key (sk-or-…)"
-                      defaultValue={settings.openrouterKey ?? ""}
-                      onChange={(e) => save({ openrouterKey: e.target.value })}
-                      className={inputCls} />
-                  )}
-                  {settings.provider === "meta" && (
-                    <p className="text-[13px] text-secondary">
-                      Uses your Meta login from the Muse CLI — run <code className="mono">muse login</code> in a terminal if you haven't.
-                    </p>
-                  )}
-                  {settings.provider === "echo" && (
-                    <p className="text-[13px] text-secondary">
-                      Offline test provider — echoes your input, no model calls, no cost.
-                    </p>
-                  )}
-                </div>
+                <Row label="Backend" hint="Meta AI models with pay-as-you-go credits. Sign in with your browser or an API key from the welcome screen."
+                  control={<span className="text-[13px] font-medium text-secondary">Meta</span>} />
                 <div className="px-1 py-3.5">
                   <div className="text-[14px] font-medium mb-1">Default workspace</div>
                   <div className="text-[12px] text-secondary mb-2">Folder new chats open in.</div>
@@ -342,8 +310,8 @@ export function SettingsView() {
             {section === "about" && (
               <Card>
                 <div className="px-1 py-3.5 text-[13px] text-secondary space-y-1.5">
-                  <p>Muse Code App 0.1.0 — a desktop client for Muse Code.</p>
-                  <p>Wraps the Muse CLI ({cliVersion}). macOS, Apple Silicon & Intel.</p>
+                  <p className="text-primary-text font-medium text-[14px]">Muse Code App 0.1.0</p>
+                  <p>An unofficial desktop client for the Muse Code CLI ({cliVersion}). macOS, Apple Silicon & Intel.</p>
                   <p>
                     <button className="text-accent hover:underline cursor-pointer"
                       onClick={() => void api.openExternal("https://dev.meta.ai/billing")}>Billing & credits</button>
@@ -351,7 +319,11 @@ export function SettingsView() {
                     <button className="text-accent hover:underline cursor-pointer"
                       onClick={() => void api.openExternal("https://www.meta.ai")}>meta.ai</button>
                   </p>
-                  <p className="text-[11px] pt-2">*Muse Code App is an independent client and is not affiliated with or endorsed by Meta.</p>
+                </div>
+                <div className="mx-1 my-2 rounded-card bg-fill px-4 py-3.5 text-[12px] text-secondary leading-[18px]">
+                  Muse Code App is an independent, community-made client. It is not the official
+                  Muse Code app, and it is not affiliated with, endorsed by, or sponsored by Meta
+                  Platforms, Inc. Meta, Meta AI, and Muse Code are trademarks of Meta Platforms, Inc.
                 </div>
               </Card>
             )}

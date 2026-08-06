@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from "electron";
-import { IPC, type StartTurnRequest, type AppEvent, type AppSettings, type McpServer, type SkillInfo, type OpenedSession, type GitStatus } from "@muse/protocol";
+import { IPC, type StartTurnRequest, type AppEvent, type AppSettings, type SkillInfo, type OpenedSession, type GitStatus } from "@muse/protocol";
 
 contextBridge.exposeInMainWorld("muse", {
   startTurn: (req: StartTurnRequest) => ipcRenderer.invoke(IPC.startTurn, req),
@@ -17,14 +17,10 @@ contextBridge.exposeInMainWorld("muse", {
   listSessions: () => ipcRenderer.invoke(IPC.listSessions),
   openSession: (sessionId: string): Promise<OpenedSession> => ipcRenderer.invoke(IPC.sessionsOpen, sessionId),
   deleteSession: (sessionId: string): Promise<{ ok: boolean }> => ipcRenderer.invoke(IPC.sessionsDelete, sessionId),
-  exportSession: (sessionId: string) => ipcRenderer.invoke(IPC.exportSession, sessionId),
   getSettings: () => ipcRenderer.invoke(IPC.getSettings),
   setSettings: (s: AppSettings) => ipcRenderer.invoke(IPC.setSettings, s),
   paymentGate: () => ipcRenderer.invoke(IPC.paymentGate),
   openExternal: (url: string) => ipcRenderer.invoke(IPC.openExternal, url),
-  mcpList: (workspace?: string) => ipcRenderer.invoke(IPC.mcpList, { workspace }),
-  mcpSave: (workspace: string, servers: Array<McpServer & { enabled?: boolean }>) =>
-    ipcRenderer.invoke(IPC.mcpSave, { workspace, servers }),
   skillsList: (): Promise<SkillInfo[]> => ipcRenderer.invoke(IPC.skillsList),
   setSkillEnabled: (id: string, scope: string, enabled: boolean): Promise<{ ok: boolean; error?: string }> =>
     ipcRenderer.invoke(IPC.skillsSetEnabled, { id, scope, enabled }),
@@ -45,11 +41,4 @@ contextBridge.exposeInMainWorld("muse", {
   cliVersion: (): Promise<string> => ipcRenderer.invoke(IPC.cliVersion),
   checkCliUpdate: () => ipcRenderer.invoke(IPC.checkCliUpdate),
   appUpdateCheck: () => ipcRenderer.invoke(IPC.appUpdateCheck),
-  voiceStart: () => ipcRenderer.invoke(IPC.voiceStart),
-  voiceStop: () => ipcRenderer.invoke(IPC.voiceStop),
-  onVoiceTranscript: (cb: (t: { text: string; final: boolean }) => void) => {
-    const l = (_: unknown, t: { text: string; final: boolean }) => cb(t);
-    ipcRenderer.on(IPC.voiceTranscript, l);
-    return () => ipcRenderer.off(IPC.voiceTranscript, l);
-  },
 });

@@ -132,7 +132,6 @@ export function createAppStore(bridge: MuseBridge) {
         const { sessionId } = await bridge.startTurn({
           prompt,
           workspace: s.settings.workspace,
-          provider: s.settings.provider,
           model: s.settings.model,
           sessionId: s.activeSessionId ?? undefined,
           images: images?.length ? images : undefined,

@@ -3,6 +3,7 @@ import { Copy, Check, ChevronRight } from "lucide-react";
 import { useApp, type Turn } from "../store";
 import { TaskCard } from "./TaskCard";
 import { MetaGlyph } from "./MetaGlyph";
+import { Markdown } from "./Markdown";
 
 function AssistantActions({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
@@ -69,7 +70,7 @@ const TurnView = memo(function TurnView({ turn }: { turn: Turn }) {
           )}
         </div>
         {showTasks && turn.tasks.map((t) => <TaskCard key={t.id} task={t} />)}
-        {turn.text && <div className="text-[16px] leading-[27px] whitespace-pre-wrap">{turn.text}</div>}
+        {turn.text && <Markdown text={turn.text} />}
         {running && !turn.text && turn.tasks.length === 0 && !turn.thinking && (
           <div className="flex items-center gap-2">
             <span className="meta-status meta-status-live">Thinking…</span>

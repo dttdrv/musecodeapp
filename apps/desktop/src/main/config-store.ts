@@ -1,4 +1,4 @@
-import { app, safeStorage } from "electron";
+import { app } from "electron";
 import { readFileSync, writeFileSync, renameSync, mkdirSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import { readdir, stat, open, readFile, rm } from "node:fs/promises";
@@ -10,19 +10,15 @@ export interface SettingsStore {
   save(s: AppSettings): void;
 }
 
-export function makeSettingsStore(dir: string, encrypt?: (s: string) => string, decrypt?: (s: string) => string): SettingsStore {
+export function makeSettingsStore(dir: string): SettingsStore {
   const file = join(dir, "settings.json");
-  const enc = encrypt ?? ((s: string) => s);
-  const dec = decrypt ?? ((s: string) => s);
   return {
     load(): AppSettings {
       try {
         const j = JSON.parse(readFileSync(file, "utf8"));
         return {
-          provider: j.provider ?? "echo",
           model: j.model,
           workspace: j.workspace ?? process.cwd(),
-          openrouterKey: j.openrouterKeyEnc ? dec(j.openrouterKeyEnc) : undefined,
           onboarded: j.onboarded,
           accountLabel: j.accountLabel,
           effort: j.effort ?? "high",
@@ -44,17 +40,15 @@ export function makeSettingsStore(dir: string, encrypt?: (s: string) => string, 
           legacyShellTool: j.legacyShellTool,
         };
       } catch {
-        return { provider: "echo", workspace: process.cwd(), effort: "high", approvalMode: "on-request", yolo: false, projects: [] };
+        return { workspace: process.cwd(), effort: "high", approvalMode: "on-request", yolo: false, projects: [] };
       }
     },
     save(s: AppSettings): void {
       mkdirSync(dir, { recursive: true });
       const tmp = join(dir, ".settings.json.tmp");
       writeFileSync(tmp, JSON.stringify({
-        provider: s.provider,
         model: s.model,
         workspace: s.workspace,
-        openrouterKeyEnc: s.openrouterKey ? enc(s.openrouterKey) : undefined,
         onboarded: s.onboarded,
         accountLabel: s.accountLabel,
         effort: s.effort ?? "high",
@@ -81,11 +75,7 @@ export function makeSettingsStore(dir: string, encrypt?: (s: string) => string, 
 }
 
 export function appSettingsStore(): SettingsStore {
-  return makeSettingsStore(
-    app.getPath("userData"),
-    (s) => safeStorage.encryptString(s).toString("base64"),
-    (s) => safeStorage.decryptString(Buffer.from(s, "base64")),
-  );
+  return makeSettingsStore(app.getPath("userData"));
 }
 
 // Sidebar list: scan the CLI's session store (sessions/YYYY/MM/DD/<uuid>/).
@@ -109,15 +99,21 @@ async function readSummary(dir: string, sessionId: string): Promise<SessionSumma
     let rec: any;
     try { rec = JSON.parse(line); } catch { continue; } // tolerate corrupt/truncated lines
     const r = rec?.payload?.record;
-    if (!r) continue;
-    if (rec.payload_type === "runtime.session.metadata") {
+    if (rec.payload_type === "runtime.session.metadata" && r) {
       if (typeof r.workspace_root === "string") summary.workspaceRoot = r.workspace_root;
       if (typeof r.model_id === "string") summary.model = r.model_id;
-    } else if (rec.payload_type === "runtime.command_intake.received" && summary.title === sessionId.slice(0, 8)) {
+    } else if (rec.payload_type === "runtime.command_intake.received" && r && summary.title === sessionId.slice(0, 8)) {
       const prompt = r.command?.prompt;
       if (typeof prompt === "string" && prompt.trim()) {
         summary.title = prompt.replace(/\s+/g, " ").trim().slice(0, 60);
       }
+    }
+    // Current CLI builds record the prompt on the run's started event instead.
+    const ev = rec?.payload?.event;
+    if (rec.payload_type === "runtime.session" && rec.payload?.kind === "run" &&
+        ev?.kind === "started" && summary.title === sessionId.slice(0, 8) &&
+        typeof ev.prompt === "string" && ev.prompt.trim()) {
+      summary.title = ev.prompt.replace(/\s+/g, " ").trim().slice(0, 60);
     }
     if (summary.workspaceRoot && summary.title !== sessionId.slice(0, 8)) break;
   }
@@ -165,9 +161,10 @@ async function findSessionDir(sessionId: string): Promise<string | null> {
   return walk(SESSIONS_ROOT, 1);
 }
 
-// Reconstruct turns from the full session.jsonl: a turn starts at each
-// runtime.command_intake.received; assistant text comes from run events
-// with event.kind "assistant_message_committed" (joined with \n\n).
+// Reconstruct turns from the full session.jsonl: a turn starts at each run's
+// started event (older builds used runtime.command_intake.received); assistant
+// text comes from run events with event.kind "assistant_message_committed"
+// (joined with \n\n).
 export async function openSession(sessionId: string): Promise<OpenedSession> {
   const dir = await findSessionDir(sessionId);
   if (!dir) throw new Error(`session not found: ${sessionId}`);
@@ -182,6 +179,9 @@ export async function openSession(sessionId: string): Promise<OpenedSession> {
     if (rec?.payload_type === "runtime.command_intake.received") {
       const prompt = p?.record?.command?.prompt;
       if (typeof prompt === "string") turns.push({ prompt, text: "" });
+    } else if (rec?.payload_type === "runtime.session" && p?.kind === "run" && p?.event?.kind === "started") {
+      const prompt = p.event.prompt;
+      if (typeof prompt === "string" && prompt.trim()) turns.push({ prompt, text: "" });
     } else if (rec?.payload_type === "runtime.session" && p?.kind === "run" && p?.event?.kind === "assistant_message_committed") {
       const text = p.event.text;
       if (typeof text === "string" && turns.length > 0) {

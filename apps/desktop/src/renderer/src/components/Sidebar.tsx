@@ -1,4 +1,4 @@
-import { SquarePen, Search, Settings, ChevronRight, Sparkles, Trash2, FolderGit2, Plus, X, ArrowUpRight, LogOut } from "lucide-react";
+import { SquarePen, Settings, ChevronRight, Sparkles, Trash2, FolderGit2, Plus, X, ArrowUpRight, LogOut } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useApp } from "../store";
 import { Popover } from "./ui/Popover";
@@ -85,7 +85,7 @@ function AccountMenu() {
   const initial = (name.trim()[0] ?? "M").toUpperCase();
   const item = "w-full flex items-center gap-2.5 px-3 h-10 rounded-[10px] text-[14px] hover-fade hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer";
   return (
-    <Popover side="up" align="start" trigger={
+    <Popover align="start" trigger={
       <button className="flex items-center gap-2 h-10 px-2 rounded-[10px] hover-fade hover:bg-black/5 dark:hover:bg-white/5 flex-1 min-w-0 cursor-pointer">
         <span className="w-7 h-7 rounded-full bg-fill grid place-items-center text-[11px] font-semibold shrink-0">{initial}</span>
         <span className="text-[14px] truncate">{name}</span>
@@ -132,7 +132,6 @@ export function Sidebar() {
       <nav className="px-2 space-y-0.5">
         <NavRow icon={<SquarePen size={17} strokeWidth={1.5} />} label="New chat" shortcut="⇧⌘O"
           active={view === "chat"} onClick={newChat} />
-        <NavRow icon={<Search size={17} strokeWidth={1.5} />} label="Search" shortcut="⌘K" />
         <NavRow icon={<Sparkles size={17} strokeWidth={1.5} />} label="Skills"
           active={view === "skills"} onClick={() => setView("skills")} />
       </nav>

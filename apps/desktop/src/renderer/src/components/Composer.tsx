@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent } from "react";
-import { ArrowUp, Mic, Plus, Square, X, FolderGit2, Check } from "lucide-react";
+import { ArrowUp, Plus, Square, X, FolderGit2, Check } from "lucide-react";
 import { useApp } from "../store";
 import { api } from "../api";
 import { Tooltip } from "./ui/Tooltip";
@@ -16,7 +16,7 @@ function ProjectChip() {
   const current = settings.workspace;
   const basename = current.replace(/\/+$/, "").split("/").pop() ?? current;
   return (
-    <Popover align="start" side="up" trigger={
+    <Popover align="start" trigger={
       <button className="flex items-center gap-1.5 rounded-full px-3 h-8 text-[13px] font-medium border border-divider hover-fade hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer max-w-[180px]">
         <FolderGit2 size={14} strokeWidth={1.5} className="text-secondary shrink-0" />
         <span className="truncate">{basename}</span>
@@ -40,11 +40,9 @@ function ProjectChip() {
   );
 }
 
-export function Composer({ value, onChange, listening, onMic }: {
+export function Composer({ value, onChange }: {
   value: string;
   onChange: (v: string) => void;
-  listening: boolean;
-  onMic: () => void;
 }) {
   const streaming = useApp((s) => s.streaming);
   const send = useApp((s) => s.send);
@@ -100,13 +98,6 @@ export function Composer({ value, onChange, listening, onMic }: {
         <div className="ml-auto flex items-center gap-2">
           <EffortPicker />
           <ModelPicker />
-          <Tooltip label={listening ? "Stop listening" : "Voice input"}>
-            <button onClick={onMic}
-              className={`w-8 h-8 grid place-items-center rounded-full hover-fade cursor-pointer
-                ${listening ? "bg-accent text-white" : "hover:bg-black/5 dark:hover:bg-white/10 text-secondary"}`}>
-              <Mic size={16} strokeWidth={1.5} />
-            </button>
-          </Tooltip>
           <button onClick={submit} disabled={!canSend}
             className="w-8 h-8 grid place-items-center rounded-full press transition-colors duration-100 cursor-pointer
               bg-accent text-white disabled:bg-[#9FA4AB] disabled:dark:bg-[#666A72]">

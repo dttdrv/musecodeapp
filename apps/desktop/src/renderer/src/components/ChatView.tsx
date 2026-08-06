@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { GitBranch } from "lucide-react";
 import { useApp } from "../store";
-import { api } from "../api";
 import { MessageList } from "./MessageList";
 import { EmptyState } from "./EmptyState";
 import { Composer } from "./Composer";
@@ -13,26 +12,9 @@ import { clsx } from "./ui/clsx";
 export function ChatView() {
   const hasTurns = useApp((s) => s.turns.length > 0);
   const [composerText, setComposerText] = useState("");
-  const [listening, setListening] = useState(false);
   const [gitOpen, setGitOpen] = useState(false);
 
-  useEffect(() => api.onVoiceTranscript(({ text, final }) => {
-    setComposerText(text);
-    if (final) setListening(false);
-  }), []);
-
-  async function toggleMic(): Promise<void> {
-    try {
-      if (listening) { await api.voiceStop(); setListening(false); }
-      else { await api.voiceStart(); setListening(true); }
-    } catch {
-      setListening(false); // voice helper not available yet
-    }
-  }
-
-  const composer = (
-    <Composer value={composerText} onChange={setComposerText} listening={listening} onMic={() => void toggleMic()} />
-  );
+  const composer = <Composer value={composerText} onChange={setComposerText} />;
 
   return (
     <div className="flex-1 flex h-full min-w-0">

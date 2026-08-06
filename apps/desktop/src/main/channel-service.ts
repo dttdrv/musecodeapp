@@ -9,7 +9,7 @@ import { locateMuse } from "./cli-locator.js";
 const CHANNEL_URL = "https://api.meta.ai/muse-code/channels/muse-stable";
 const MODELS_URL = "https://api.meta.ai/muse-code/models";
 
-export function parseChannel(json: any, installedVersion: string): ChannelInfo {
+function parseChannel(json: any, installedVersion: string): ChannelInfo {
   const urgency = ["none", "encouraged", "must_download"].includes(json?.urgency) ? json.urgency : "none";
   return {
     channel: String(json?.channel ?? "muse-stable"),

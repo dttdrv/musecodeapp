@@ -1,4 +1,4 @@
-import type { AppEvent, AppSettings, SessionSummary, ChannelInfo, StartTurnRequest, ModelRow, McpServer, SkillInfo, OpenedSession, GitStatus } from "@muse/protocol";
+import type { AppEvent, AppSettings, SessionSummary, ChannelInfo, StartTurnRequest, ModelRow, SkillInfo, OpenedSession, GitStatus } from "@muse/protocol";
 
 export interface MuseBridge {
   startTurn(req: StartTurnRequest): Promise<{ sessionId: string }>;
@@ -6,13 +6,10 @@ export interface MuseBridge {
   onEvent(cb: (e: AppEvent) => void): () => void;
   onExit(cb: (x: { code: number | null; stderrTail: string }) => void): () => void;
   listSessions(): Promise<SessionSummary[]>;
-  exportSession(sessionId: string): Promise<unknown>;
   getSettings(): Promise<AppSettings>;
   setSettings(s: AppSettings): Promise<void>;
   paymentGate(): Promise<{ require_payment: boolean; action_url?: string }>;
   openExternal(url: string): Promise<void>;
-  mcpList(workspace?: string): Promise<McpServer[]>;
-  mcpSave(workspace: string, servers: Array<McpServer & { enabled?: boolean }>): Promise<void>;
   skillsList(): Promise<SkillInfo[]>;
   setSkillEnabled(id: string, scope: string, enabled: boolean): Promise<{ ok: boolean; error?: string }>;
   listProjects(): Promise<string[]>;
@@ -33,9 +30,6 @@ export interface MuseBridge {
   cliVersion(): Promise<string>;
   checkCliUpdate(): Promise<ChannelInfo>;
   appUpdateCheck(): Promise<{ status: string }>;
-  voiceStart(): Promise<void>;
-  voiceStop(): Promise<void>;
-  onVoiceTranscript(cb: (t: { text: string; final: boolean }) => void): () => void;
 }
 
 // Lazy: accessing `window` at module scope breaks node-side tests.

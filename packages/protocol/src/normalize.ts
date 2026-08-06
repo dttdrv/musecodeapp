@@ -65,7 +65,7 @@ function isModelResponse(taskKind: string | undefined): boolean {
   return !!taskKind && taskKind.startsWith("model.") && taskKind.includes(".response");
 }
 
-export interface AppEventMapper {
+interface AppEventMapper {
   map(env: Envelope): AppEvent | null;
 }
 

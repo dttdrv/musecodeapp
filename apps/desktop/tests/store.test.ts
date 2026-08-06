@@ -11,13 +11,10 @@ function fakeBridge(): MuseBridge {
     listSessions: async () => [],
     openSession: async () => ({ sessionId: "", turns: [] }),
     deleteSession: async () => ({ ok: true }),
-    exportSession: async () => ({}),
-    getSettings: async () => ({ provider: "echo", workspace: "/tmp", onboarded: true }),
+    getSettings: async () => ({ workspace: "/tmp", onboarded: true }),
     setSettings: async () => {},
     paymentGate: async () => ({ require_payment: false }),
     openExternal: async () => {},
-    mcpList: async () => [],
-    mcpSave: async () => {},
     skillsList: async () => [],
     setSkillEnabled: async () => ({ ok: true }),
     listProjects: async () => [],
@@ -36,9 +33,6 @@ function fakeBridge(): MuseBridge {
     cliVersion: async () => "unknown",
     checkCliUpdate: async () => { throw new Error("offline"); },
     appUpdateCheck: async () => ({ status: "dev-mode" }),
-    voiceStart: async () => {},
-    voiceStop: async () => {},
-    onVoiceTranscript: () => () => {},
   };
 }
 
@@ -77,12 +71,12 @@ describe("app store", () => {
 
   it("surfaces bridge errors as failed turns", async () => {
     const b = fakeBridge();
-    b.startTurn = async () => { throw new Error("OpenRouter API key not set"); };
+    b.startTurn = async () => { throw new Error("no Meta credential found"); };
     store = createAppStore(b);
     await store.getState().loadSettings();
     await store.getState().send("hi");
     const t = store.getState().turns[0];
     expect(t.status).toBe("failed");
-    expect(t.stderrTail).toContain("OpenRouter");
+    expect(t.stderrTail).toContain("Meta credential");
   });
 });

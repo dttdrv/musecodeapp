@@ -6,15 +6,12 @@ export const IPC = {
   event: "session:event",
   exit: "session:exit",
   listSessions: "history:list",
-  exportSession: "history:export",
   sessionsOpen: "sessions:open",
   sessionsDelete: "sessions:delete",
   getSettings: "settings:get",
   setSettings: "settings:set",
   paymentGate: "settings:payment-gate",
   openExternal: "shell:open-external",
-  mcpList: "mcp:list",
-  mcpSave: "mcp:save",
   listModels: "models:list",
   skillsList: "skills:list",
   skillsSetEnabled: "skills:set-enabled",
@@ -33,17 +30,11 @@ export const IPC = {
   cliVersion: "updates:cli-version",
   checkCliUpdate: "updates:check-cli",
   appUpdateCheck: "updates:app-check",
-  voiceStart: "voice:start",
-  voiceStop: "voice:stop",
-  voiceTranscript: "voice:transcript",
 } as const;
-
-export type ProviderMode = "meta" | "openrouter" | "echo";
 
 export interface StartTurnRequest {
   prompt: string;
   workspace: string;
-  provider: ProviderMode;
   model?: string;
   sessionId?: string;
   images?: string[];
@@ -51,6 +42,7 @@ export interface StartTurnRequest {
 }
 
 export type ReasoningEffort = "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "ultra";
+export const REASONING_EFFORTS: ReasoningEffort[] = ["none", "minimal", "low", "medium", "high", "xhigh", "ultra"];
 export type ApprovalMode = "untrusted" | "on-request" | "never";
 
 export interface SessionSummary {
@@ -62,9 +54,7 @@ export interface SessionSummary {
 }
 
 export interface AppSettings {
-  provider: ProviderMode;
   model?: string;
-  openrouterKey?: string;
   workspace: string;
   onboarded?: boolean;
   accountLabel?: string;
@@ -93,14 +83,6 @@ export interface SkillInfo {
   enabled: boolean;
   description: string;
   path: string;
-}
-
-export interface McpServer {
-  id: string;
-  transport?: "stdio" | "http";
-  command?: string;
-  args?: string[];
-  url?: string;
 }
 
 export interface OpenedSession {

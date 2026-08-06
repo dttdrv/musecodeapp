@@ -17,7 +17,7 @@ export function OnboardingView() {
 
   async function finish() {
     const s = appStore.getState().settings;
-    if (s) await saveSettings({ ...s, onboarded: true, provider: "meta" });
+    if (s) await saveSettings({ ...s, onboarded: true });
     await refreshAccount();
     setView("chat");
   }

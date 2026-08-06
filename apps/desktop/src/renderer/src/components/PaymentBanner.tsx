@@ -1,19 +1,16 @@
 import { useEffect, useState } from "react";
-import { useApp } from "../store";
 import { api } from "../api";
 import { Button } from "./ui/Button";
 
 export function PaymentBanner() {
-  const settings = useApp((s) => s.settings);
   const [gated, setGated] = useState<{ actionUrl: string } | null>(null);
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
-    if (settings?.provider !== "meta") { setGated(null); return; }
     api.paymentGate()
       .then((g) => setGated(g?.require_payment ? { actionUrl: g.action_url ?? "https://dev.meta.ai" } : null))
       .catch(() => setGated(null));
-  }, [settings?.provider]);
+  }, []);
 
   if (!gated || dismissed) return null;
   return (

@@ -5,7 +5,7 @@ import { api } from "../api";
 import type { GitStatus } from "@muse/protocol";
 
 const STATUS_LABEL: Record<string, string> = {
-  M: "modified", A: "added", D: "deleted", R: "renamed", "?": "untracked", "??": "untracked",
+  M: "modified", A: "added", D: "deleted", R: "renamed", "?": "untracked",
 };
 
 export function GitPanel({ onClose }: { onClose: () => void }) {

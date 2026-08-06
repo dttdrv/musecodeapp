@@ -3,3 +3,6 @@ dist/
 out/
 *.log
 .DS_Store
+
+# planning notes
+docs/
