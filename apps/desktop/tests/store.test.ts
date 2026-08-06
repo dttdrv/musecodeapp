@@ -4,7 +4,7 @@ import type { MuseBridge } from "../src/renderer/src/api.js";
 
 function fakeBridge(): MuseBridge {
   return {
-    startTurn: async () => {},
+    startTurn: async () => ({ sessionId: "test-session" }),
     cancelTurn: async () => {},
     onEvent: () => () => {},
     onExit: () => () => {},
@@ -12,7 +12,7 @@ function fakeBridge(): MuseBridge {
     openSession: async () => ({ sessionId: "", turns: [] }),
     deleteSession: async () => ({ ok: true }),
     exportSession: async () => ({}),
-    getSettings: async () => ({ provider: "echo", workspace: "/tmp" }),
+    getSettings: async () => ({ provider: "echo", workspace: "/tmp", onboarded: true }),
     setSettings: async () => {},
     paymentGate: async () => ({ require_payment: false }),
     openExternal: async () => {},
@@ -22,6 +22,15 @@ function fakeBridge(): MuseBridge {
     setSkillEnabled: async () => ({ ok: true }),
     listProjects: async () => [],
     addProject: async () => [],
+    removeProject: async () => [],
+    pickFolder: async () => null,
+    pickFiles: async () => [],
+    gitStatus: async () => ({ branch: null, changed: [], worktrees: [] }),
+    authStatus: async () => ({ loggedIn: false }),
+    authLogin: async () => ({ ok: true, output: "" }),
+    authLoginCancel: async () => {},
+    authSetKey: async () => ({ loggedIn: true }),
+    authLogout: async () => ({ ok: true }),
     listModels: async () => [],
     channelStatus: async () => { throw new Error("offline"); },
     cliVersion: async () => "unknown",

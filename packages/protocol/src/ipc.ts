@@ -20,6 +20,15 @@ export const IPC = {
   skillsSetEnabled: "skills:set-enabled",
   projectsList: "projects:list",
   projectsAdd: "projects:add",
+  projectsRemove: "projects:remove",
+  dialogPickFolder: "dialog:pick-folder",
+  dialogPickFiles: "dialog:pick-files",
+  gitStatus: "git:status",
+  authStatus: "auth:status",
+  authLogin: "auth:login",
+  authLoginCancel: "auth:login-cancel",
+  authSetKey: "auth:set-key",
+  authLogout: "auth:logout",
   channelStatus: "updates:channel-status",
   cliVersion: "updates:cli-version",
   checkCliUpdate: "updates:check-cli",
@@ -37,6 +46,7 @@ export interface StartTurnRequest {
   provider: ProviderMode;
   model?: string;
   sessionId?: string;
+  images?: string[];
   trusted: boolean;
 }
 
@@ -56,6 +66,9 @@ export interface AppSettings {
   model?: string;
   openrouterKey?: string;
   workspace: string;
+  onboarded?: boolean;
+  accountLabel?: string;
+  projectsHidden?: string[];
   effort?: ReasoningEffort;
   approvalMode?: ApprovalMode;
   yolo?: boolean;
@@ -106,6 +119,12 @@ export interface ModelRow {
   id: string;
   label: string;
   contributor: boolean;
+}
+
+export interface GitStatus {
+  branch: string | null;
+  changed: Array<{ path: string; status: string }>;
+  worktrees: Array<{ path: string; branch: string | null }>;
 }
 
 export type { AppEvent };

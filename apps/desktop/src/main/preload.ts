@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from "electron";
-import { IPC, type StartTurnRequest, type AppEvent, type AppSettings, type McpServer, type SkillInfo, type OpenedSession } from "@muse/protocol";
+import { IPC, type StartTurnRequest, type AppEvent, type AppSettings, type McpServer, type SkillInfo, type OpenedSession, type GitStatus } from "@muse/protocol";
 
 contextBridge.exposeInMainWorld("muse", {
   startTurn: (req: StartTurnRequest) => ipcRenderer.invoke(IPC.startTurn, req),
@@ -30,6 +30,16 @@ contextBridge.exposeInMainWorld("muse", {
     ipcRenderer.invoke(IPC.skillsSetEnabled, { id, scope, enabled }),
   listProjects: (): Promise<string[]> => ipcRenderer.invoke(IPC.projectsList),
   addProject: (path: string): Promise<string[]> => ipcRenderer.invoke(IPC.projectsAdd, { path }),
+  removeProject: (path: string): Promise<string[]> => ipcRenderer.invoke(IPC.projectsRemove, { path }),
+  pickFolder: (): Promise<string | null> => ipcRenderer.invoke(IPC.dialogPickFolder),
+  pickFiles: (): Promise<string[]> => ipcRenderer.invoke(IPC.dialogPickFiles),
+  gitStatus: (workspace: string): Promise<GitStatus> => ipcRenderer.invoke(IPC.gitStatus, { workspace }),
+  authStatus: (): Promise<{ loggedIn: boolean; name?: string; email?: string }> => ipcRenderer.invoke(IPC.authStatus),
+  authLogin: (): Promise<{ ok: boolean; output: string }> => ipcRenderer.invoke(IPC.authLogin),
+  authLoginCancel: (): Promise<void> => ipcRenderer.invoke(IPC.authLoginCancel),
+  authSetKey: (key: string): Promise<{ loggedIn: boolean; name?: string; email?: string }> =>
+    ipcRenderer.invoke(IPC.authSetKey, { key }),
+  authLogout: (): Promise<{ ok: boolean }> => ipcRenderer.invoke(IPC.authLogout),
   listModels: () => ipcRenderer.invoke(IPC.listModels),
   channelStatus: () => ipcRenderer.invoke(IPC.channelStatus),
   cliVersion: (): Promise<string> => ipcRenderer.invoke(IPC.cliVersion),

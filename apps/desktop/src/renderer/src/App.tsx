@@ -1,22 +1,52 @@
 import { useEffect } from "react";
 import { Sidebar } from "./components/Sidebar";
 import { ChatView } from "./components/ChatView";
-import { McpView } from "./components/McpView";
 import { SkillsView } from "./components/SkillsView";
 import { SettingsView } from "./components/SettingsView";
-import { useApp } from "./store";
+import { OnboardingView } from "./components/OnboardingView";
+import { useApp, appStore } from "./store";
 
 export default function App() {
   const view = useApp((s) => s.view);
   const loadSettings = useApp((s) => s.loadSettings);
   const refreshSessions = useApp((s) => s.refreshSessions);
+  const refreshAccount = useApp((s) => s.refreshAccount);
+  const newChat = useApp((s) => s.newChat);
   useEffect(() => {
-    void loadSettings().then(() => refreshSessions()).catch(() => {});
-  }, [loadSettings, refreshSessions]);
+    void loadSettings()
+      .then(() => Promise.all([refreshSessions(), refreshAccount()]))
+      .catch(() => {});
+  }, [loadSettings, refreshSessions, refreshAccount]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey && e.shiftKey && e.key.toLowerCase() === "o") {
+        e.preventDefault();
+        if (appStore.getState().view !== "onboarding") newChat();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [newChat]);
+
+  if (view === "onboarding") {
+    return (
+      <div className="flex h-full">
+        <OnboardingView />
+      </div>
+    );
+  }
+  if (view === "settings") {
+    return (
+      <div className="flex h-full">
+        <SettingsView />
+      </div>
+    );
+  }
   return (
     <div className="flex h-full">
       <Sidebar />
-      {view === "mcp" ? <McpView /> : view === "skills" ? <SkillsView /> : view === "settings" ? <SettingsView /> : <ChatView />}
+      {view === "skills" ? <SkillsView /> : <ChatView />}
     </div>
   );
 }

@@ -15,6 +15,7 @@ export interface TurnTask {
 export interface Turn {
   id: string;
   prompt: string;
+  images?: string[];
   text: string;
   tasks: TurnTask[];
   thinking?: { active: boolean; durationMs?: number };
@@ -22,7 +23,7 @@ export interface Turn {
   stderrTail?: string;
 }
 
-export type AppView = "chat" | "mcp" | "skills" | "settings";
+export type AppView = "chat" | "skills" | "settings" | "onboarding";
 
 export interface AppState {
   settings: AppSettings | null;
@@ -33,8 +34,9 @@ export interface AppState {
   view: AppView;
   turns: Turn[];
   streaming: boolean;
+  account: { name?: string; email?: string; loggedIn: boolean } | null;
   _apply(e: AppEvent): void;
-  send(prompt: string): Promise<void>;
+  send(prompt: string, images?: string[]): Promise<void>;
   newChat(): void;
   setView(v: AppView): void;
   openSession(sessionId: string): Promise<void>;
@@ -44,6 +46,10 @@ export interface AppState {
   refreshSessions(): Promise<void>;
   loadProjects(): Promise<void>;
   selectProject(path: string | null): Promise<void>;
+  addProjectFromPicker(): Promise<void>;
+  removeProject(path: string): Promise<void>;
+  refreshAccount(): Promise<void>;
+  logout(): Promise<void>;
 }
 
 export function createAppStore(bridge: MuseBridge) {
@@ -59,6 +65,7 @@ export function createAppStore(bridge: MuseBridge) {
     view: "chat" as AppView,
     turns: [],
     streaming: false,
+    account: null,
 
     _apply(e: AppEvent) {
       set((s) => {
@@ -97,12 +104,12 @@ export function createAppStore(bridge: MuseBridge) {
       });
     },
 
-    async send(prompt: string) {
+    async send(prompt: string, images?: string[]) {
       const s = get();
       if (s.streaming || !s.settings) return;
       set({
         streaming: true,
-        turns: [...s.turns, { id: crypto.randomUUID(), prompt, text: "", tasks: [], status: "running" }],
+        turns: [...s.turns, { id: crypto.randomUUID(), prompt, images, text: "", tasks: [], status: "running" }],
       });
       offEvent?.(); offExit?.();
       offEvent = bridge.onEvent((e) => get()._apply(e));
@@ -118,16 +125,20 @@ export function createAppStore(bridge: MuseBridge) {
             return { turns, streaming: false };
           });
         }
+        // Pick up the CLI-written session (title, workspace) in the sidebar.
+        void get().refreshSessions();
       });
       try {
-        await bridge.startTurn({
+        const { sessionId } = await bridge.startTurn({
           prompt,
           workspace: s.settings.workspace,
           provider: s.settings.provider,
           model: s.settings.model,
           sessionId: s.activeSessionId ?? undefined,
+          images: images?.length ? images : undefined,
           trusted: false,
         });
+        if (!get().activeSessionId) set({ activeSessionId: sessionId });
       } catch (e: any) {
         get()._apply({ type: "error", message: e?.message ?? String(e), retryable: true });
       }
@@ -150,7 +161,19 @@ export function createAppStore(bridge: MuseBridge) {
       if (get().activeSessionId === sessionId) set({ activeSessionId: null, turns: [] });
       await get().refreshSessions();
     },
-    async loadSettings() { set({ settings: await bridge.getSettings() }); },
+    async loadSettings() {
+      const settings = await bridge.getSettings();
+      // Existing Meta credentials (CLI login or API key) mean no onboarding.
+      let onboarded = settings.onboarded === true;
+      if (!onboarded) {
+        try { onboarded = (await bridge.authStatus()).loggedIn; } catch { /* offline */ }
+        if (onboarded) {
+          settings.onboarded = true;
+          void bridge.setSettings(settings);
+        }
+      }
+      set((s) => ({ settings, view: onboarded ? (s.view === "onboarding" ? "chat" : s.view) : "onboarding" }));
+    },
     async saveSettings(s: AppSettings) { await bridge.setSettings(s); set({ settings: s }); },
     async refreshSessions() { set({ sessions: await bridge.listSessions() }); },
     async loadProjects() { set({ projects: await bridge.listProjects() }); },
@@ -158,6 +181,27 @@ export function createAppStore(bridge: MuseBridge) {
       set({ activeProject: path });
       const s = get().settings;
       if (path && s && s.workspace !== path) await get().saveSettings({ ...s, workspace: path });
+    },
+    async addProjectFromPicker() {
+      const path = await bridge.pickFolder();
+      if (!path) return;
+      await bridge.addProject(path);
+      await get().loadProjects();
+      await get().selectProject(path);
+    },
+    async removeProject(path: string) {
+      await bridge.removeProject(path);
+      if (get().activeProject === path) set({ activeProject: null });
+      await get().loadProjects();
+    },
+    async refreshAccount() {
+      try { set({ account: await bridge.authStatus() }); } catch { set({ account: null }); }
+    },
+    async logout() {
+      await bridge.authLogout().catch(() => {});
+      const s = get().settings;
+      if (s) await get().saveSettings({ ...s, onboarded: false });
+      set({ account: null, activeSessionId: null, turns: [], view: "onboarding" });
     },
   }));
 

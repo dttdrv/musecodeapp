@@ -1,7 +1,7 @@
-import type { AppEvent, AppSettings, SessionSummary, ChannelInfo, StartTurnRequest, ModelRow, McpServer, SkillInfo, OpenedSession } from "@muse/protocol";
+import type { AppEvent, AppSettings, SessionSummary, ChannelInfo, StartTurnRequest, ModelRow, McpServer, SkillInfo, OpenedSession, GitStatus } from "@muse/protocol";
 
 export interface MuseBridge {
-  startTurn(req: StartTurnRequest): Promise<void>;
+  startTurn(req: StartTurnRequest): Promise<{ sessionId: string }>;
   cancelTurn(): Promise<void>;
   onEvent(cb: (e: AppEvent) => void): () => void;
   onExit(cb: (x: { code: number | null; stderrTail: string }) => void): () => void;
@@ -17,6 +17,15 @@ export interface MuseBridge {
   setSkillEnabled(id: string, scope: string, enabled: boolean): Promise<{ ok: boolean; error?: string }>;
   listProjects(): Promise<string[]>;
   addProject(path: string): Promise<string[]>;
+  removeProject(path: string): Promise<string[]>;
+  pickFolder(): Promise<string | null>;
+  pickFiles(): Promise<string[]>;
+  gitStatus(workspace: string): Promise<GitStatus>;
+  authStatus(): Promise<{ loggedIn: boolean; name?: string; email?: string }>;
+  authLogin(): Promise<{ ok: boolean; output: string }>;
+  authLoginCancel(): Promise<void>;
+  authSetKey(key: string): Promise<{ loggedIn: boolean; name?: string; email?: string }>;
+  authLogout(): Promise<{ ok: boolean }>;
   openSession(sessionId: string): Promise<OpenedSession>;
   deleteSession(sessionId: string): Promise<{ ok: boolean }>;
   listModels(): Promise<ModelRow[]>;

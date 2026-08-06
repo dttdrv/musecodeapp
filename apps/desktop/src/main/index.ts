@@ -28,9 +28,10 @@ async function drive(win: BrowserWindow): Promise<void> {
   await sleep(3500);
   await shot("01-home");
   await clickByText("Skills"); await sleep(1200); await shot("02-skills");
-  await clickByText("MCP servers"); await sleep(1200); await shot("03-mcp");
   await win.webContents.executeJavaScript(`document.querySelector('[title="Settings"]')?.click(); "ok"`);
   await sleep(1200); await shot("04-settings");
+  await clickByText("Generation"); await sleep(800); await shot("03-settings-generation");
+  await clickByText("Back to app"); await sleep(600);
   await clickByText("New chat"); await sleep(1000);
   // Send an echo turn end-to-end.
   await win.webContents.executeJavaScript(`

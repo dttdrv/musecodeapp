@@ -30,6 +30,7 @@ export function buildExecArgs(req: StartTurnRequest, env: NodeJS.ProcessEnv, set
   if (meta && settings?.worktreeMode && settings.worktreeMode !== "off") args.push("--worktree", settings.worktreeMode);
   if (meta && settings?.worktreeBase?.trim()) args.push("--worktree-base", settings.worktreeBase.trim());
   if (req.sessionId) args.push("--session-id", req.sessionId);
+  for (const img of req.images ?? []) args.push("--image", img);
   // muse exec has no --approval-mode (TUI-only); headless mapping:
   // yolo → --yolo, "never" → --disable-approval, on-request/untrusted → CLI default.
   if (req.trusted) args.push("--trust-workspace", "--disable-approval");
