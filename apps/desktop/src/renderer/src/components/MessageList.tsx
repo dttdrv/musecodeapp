@@ -2,7 +2,6 @@ import { memo, useEffect, useRef, useState } from "react";
 import { Copy, Check, ChevronRight } from "lucide-react";
 import { useApp, type Turn } from "../store";
 import { TaskCard } from "./TaskCard";
-import { MetaGlyph } from "./MetaGlyph";
 import { Markdown } from "./Markdown";
 
 function AssistantActions({ text }: { text: string }) {
@@ -49,7 +48,7 @@ const TurnView = memo(function TurnView({ turn }: { turn: Turn }) {
       </div>
       <div className="space-y-2">
         <div className="flex items-center gap-2">
-          <MetaGlyph size={18} active={running} />
+          <span className={`w-2 h-2 rounded-full bg-accent shrink-0 ${running ? "dot-pulse" : "opacity-30"}`} />
           {turn.thinking?.active && (
             <span className="meta-status meta-status-live">Thinking…</span>
           )}

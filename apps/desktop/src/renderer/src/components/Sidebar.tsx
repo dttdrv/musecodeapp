@@ -1,5 +1,5 @@
 import { SquarePen, Settings, ChevronRight, Sparkles, Trash2, FolderGit2, Plus, X, ArrowUpRight, LogOut } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode, type MouseEvent as ReactMouseEvent } from "react";
 import { useApp } from "../store";
 import { Popover } from "./ui/Popover";
 import { api } from "../api";
@@ -115,6 +115,7 @@ export function Sidebar() {
   const addProjectFromPicker = useApp((s) => s.addProjectFromPicker);
 
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [width, setWidth] = useState(280);
   useEffect(() => { void loadProjects(); }, [loadProjects]);
   // Expand the active project by default once projects load.
   useEffect(() => {
@@ -123,11 +124,27 @@ export function Sidebar() {
     }
   }, [projects]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Codex-style horizontal resize: drag the sidebar's right edge.
+  function startResize(e: ReactMouseEvent): void {
+    e.preventDefault();
+    const startX = e.clientX;
+    const startW = width;
+    document.body.style.userSelect = "none";
+    const move = (ev: MouseEvent) => setWidth(Math.min(480, Math.max(220, startW + ev.clientX - startX)));
+    const up = () => {
+      document.body.style.userSelect = "";
+      document.removeEventListener("mousemove", move);
+      document.removeEventListener("mouseup", up);
+    };
+    document.addEventListener("mousemove", move);
+    document.addEventListener("mouseup", up);
+  }
+
   const grouped = new Set(projects);
   const ungrouped = sessions.filter((s) => !s.workspaceRoot || !grouped.has(s.workspaceRoot));
 
   return (
-    <aside className="w-[280px] shrink-0 h-full flex flex-col">
+    <aside style={{ width }} className="relative shrink-0 h-full flex flex-col bg-sidebar border-r border-divider">
       <div className="h-[52px] shrink-0" style={{ WebkitAppRegion: "drag" } as any} />
       <nav className="px-2 space-y-0.5">
         <NavRow icon={<SquarePen size={17} strokeWidth={1.5} />} label="New chat" shortcut="⇧⌘O"
@@ -168,6 +185,8 @@ export function Sidebar() {
           <Settings size={16} strokeWidth={1.5} />
         </button>
       </div>
+      <div onMouseDown={startResize} style={{ WebkitAppRegion: "no-drag" } as any}
+        className="absolute top-0 -right-[3px] bottom-0 w-[7px] cursor-col-resize z-10" />
     </aside>
   );
 }

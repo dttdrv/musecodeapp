@@ -121,7 +121,7 @@ export function SettingsView() {
             {NAV.map((n) => (
               <button key={n.id} onClick={() => setSection(n.id)}
                 className={clsx("w-full flex items-center gap-2.5 px-2.5 h-9 rounded-[10px] hover-fade cursor-pointer",
-                  "text-[11px] font-medium tracking-[0.08em] uppercase",
+                  "text-[13px] font-medium",
                   section === n.id ? "bg-selected text-primary-text" : "text-secondary hover:bg-fill hover:text-primary-text")}>
                 <n.icon size={15} strokeWidth={1.5} /> {n.label}
               </button>

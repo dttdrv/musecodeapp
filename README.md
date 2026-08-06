@@ -51,5 +51,5 @@ every view to `/tmp/muse-driver-*.png`.
 
 ## License
 
-MIT for the code. The Meta AI logo asset shown inside the app UI remains the property of
-Meta Platforms, Inc. and is used only to identify the service the app connects to.
+MIT for the code. Meta, Meta AI, and Muse Code are trademarks of Meta Platforms, Inc.;
+this project is not affiliated with or endorsed by Meta Platforms, Inc.

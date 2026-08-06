@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Globe, KeyRound, ArrowLeft } from "lucide-react";
 import { useApp, appStore } from "../store";
 import { api } from "../api";
-import { MetaGlyph } from "./MetaGlyph";
 
 type Mode = "menu" | "browser" | "key";
 
@@ -58,7 +57,6 @@ export function OnboardingView() {
       <div className="h-[52px] absolute top-0 inset-x-0" style={{ WebkitAppRegion: "drag" } as any} />
       <div className="w-full max-w-[400px] px-6 py-10">
         <div className="flex flex-col items-center gap-5 mb-8 pop-in">
-          <MetaGlyph size={56} />
           <h1 className="text-[26px] font-medium text-center">Welcome to Muse Code</h1>
           <p className="text-[14px] text-secondary text-center leading-[22px]">
             Sign in with your Meta account to use Meta's models with pay-as-you-go credits.
@@ -67,7 +65,7 @@ export function OnboardingView() {
 
         {mode === "browser" ? (
           <div className="rounded-[14px] border border-divider bg-surface px-4 py-5 text-center space-y-3 modal-in">
-            <MetaGlyph size={28} active />
+            <span className="inline-block w-2.5 h-2.5 rounded-full bg-accent dot-pulse" />
             <p className="text-[14px] font-medium">Approve the login in your browser…</p>
             <p className="text-[12px] text-secondary">A Meta login page should have opened. This window continues automatically once you approve.</p>
             <button onClick={() => { void api.authLoginCancel(); setMode("menu"); }}

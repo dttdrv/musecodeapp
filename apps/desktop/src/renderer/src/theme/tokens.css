@@ -21,6 +21,7 @@
   --color-selected: #dbecff;
   --color-bubble: #f2f4f6;
   --color-composer: #f2f4f6;
+  --color-sidebar: #f7f8fa;
   --color-purple: #a855f7;
   --color-purple-tile: #f3e8ff;
   --radius-chip: 8px;
@@ -47,6 +48,7 @@
   --color-selected: rgba(255, 255, 255, 0.1);
   --color-bubble: #28292b;
   --color-composer: rgba(56, 56, 56, 0.8);
+  --color-sidebar: #1f2023;
   --color-purple: #a855f7;
   --color-purple-tile: rgba(168, 85, 247, 0.15);
 }
