@@ -50,6 +50,31 @@ describe("buildExecArgs", () => {
     expect(args).not.toContain("--no-parallel-tool-calls");
   });
 
+  it("--worktree existing requires and passes --worktree-existing", () => {
+    const withPath = buildExecArgs(req, {}, {
+      provider: "meta", workspace: "/tmp/ws",
+      worktreeMode: "existing", worktreeExisting: "/tmp/wt",
+    });
+    expect(withPath).toEqual(expect.arrayContaining(["--worktree", "existing", "--worktree-existing", "/tmp/wt"]));
+    // Without a path the CLI rejects the flag pair — skip both.
+    const withoutPath = buildExecArgs(req, {}, {
+      provider: "meta", workspace: "/tmp/ws",
+      worktreeMode: "existing", worktreeExisting: "  ",
+    });
+    expect(withoutPath).not.toContain("--worktree");
+    expect(withoutPath).not.toContain("--worktree-existing");
+  });
+
+  it("maps legacyShellTool to --enable-shell-tool", () => {
+    const args = buildExecArgs(req, {}, { provider: "meta", workspace: "/tmp/ws", legacyShellTool: true });
+    expect(args).toContain("--enable-shell-tool");
+  });
+
+  it("maps images to repeated --image flags", () => {
+    const args = buildExecArgs({ ...req, images: ["/tmp/a.png", "/tmp/b.png"] }, {}, undefined);
+    expect(args).toEqual(expect.arrayContaining(["--image", "/tmp/a.png", "--image", "/tmp/b.png"]));
+  });
+
   it("skips zero/empty/default values", () => {
     const args = buildExecArgs(req, {}, {
       provider: "meta",

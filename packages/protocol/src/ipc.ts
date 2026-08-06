@@ -83,6 +83,8 @@ export interface AppSettings {
   disableWebTools?: boolean;
   worktreeMode?: "off" | "create" | "existing";
   worktreeBase?: string;
+  worktreeExisting?: string;
+  legacyShellTool?: boolean;
 }
 
 export interface SkillInfo {

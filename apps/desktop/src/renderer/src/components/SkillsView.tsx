@@ -31,14 +31,14 @@ export function SkillsView() {
           <p className="text-[13px] text-secondary mb-6">
             From the Muse CLI (<span className="mono">muse skills</span>). Toggles apply to new sessions.
           </p>
-          <div className="rounded-card border border-divider divide-y divide-[var(--divider)]">
-            {skills.length === 0 && <p className="px-5 py-4 text-[13px] text-secondary">No skills found.</p>}
+          <div className="space-y-1">
+            {skills.length === 0 && <p className="px-1 py-4 text-[13px] text-secondary">No skills found.</p>}
             {skills.map((sk) => {
               const key = `${sk.scope}:${sk.id}`;
               const open = openId === key;
               return (
-                <div key={key}>
-                  <div className="flex items-center gap-3 min-h-[56px] px-5 hover-fade hover:bg-fill">
+                <div key={key} className="rounded-[12px] hover-fade hover:bg-fill">
+                  <div className="flex items-center gap-3 min-h-[56px] px-3">
                     <button onClick={() => setOpenId(open ? null : key)}
                       className="flex items-center gap-3 flex-1 min-w-0 text-left cursor-pointer">
                       <ChevronRight size={14} strokeWidth={1.5}
@@ -57,7 +57,7 @@ export function SkillsView() {
                     </button>
                   </div>
                   {open && (
-                    <div className="px-5 pb-4 pt-1 pl-[52px] pop-in">
+                    <div className="px-3 pb-4 pt-0 pl-[44px] pop-in">
                       <p className="text-[13px] leading-[20px] text-secondary">{sk.description || "No description."}</p>
                       <p className="mono text-[11px] text-secondary mt-2 break-all">{sk.path}</p>
                     </div>

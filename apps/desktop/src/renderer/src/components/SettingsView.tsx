@@ -116,16 +116,19 @@ export function SettingsView() {
         <div className="h-[52px] shrink-0" style={{ WebkitAppRegion: "drag" } as any} />
         <div className="flex-1 overflow-y-auto px-3 pb-4">
           <button onClick={() => setView("chat")}
-            className="flex items-center gap-2 text-[13px] text-secondary hover-fade hover:text-primary-text mb-3 px-2 py-1 cursor-pointer">
+            className="flex items-center gap-2 text-[13px] text-secondary hover-fade hover:text-primary-text mb-4 px-2 py-1 cursor-pointer">
             <ArrowLeft size={14} strokeWidth={1.5} /> Back to app
           </button>
-          {NAV.map((n) => (
-            <button key={n.id} onClick={() => setSection(n.id)}
-              className={clsx("w-full flex items-center gap-2.5 px-2.5 h-9 rounded-[10px] text-[13px] hover-fade cursor-pointer",
-                section === n.id ? "bg-selected text-primary-text" : "text-secondary hover:bg-fill hover:text-primary-text")}>
-              <n.icon size={15} strokeWidth={1.5} /> {n.label}
-            </button>
-          ))}
+          <div className="space-y-1.5">
+            {NAV.map((n) => (
+              <button key={n.id} onClick={() => setSection(n.id)}
+                className={clsx("w-full flex items-center gap-2.5 px-2.5 h-9 rounded-[10px] hover-fade cursor-pointer",
+                  "text-[11px] font-medium tracking-[0.08em] uppercase",
+                  section === n.id ? "bg-selected text-primary-text" : "text-secondary hover:bg-fill hover:text-primary-text")}>
+                <n.icon size={15} strokeWidth={1.5} /> {n.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -194,12 +197,6 @@ export function SettingsView() {
                       ))}
                     </div>
                   } />
-                <Row label="Read-only" hint="Forbid the agent from writing files."
-                  control={<Toggle checked={settings.disableWrite ?? false}
-                    onChange={(v) => save({ disableWrite: v })} />} />
-                <Row label="Disable shell" hint="Remove the shell tool entirely."
-                  control={<Toggle checked={settings.disableShell ?? false}
-                    onChange={(v) => save({ disableShell: v })} />} />
                 <Row label="Full access (YOLO)" hint="Disable approvals and sandboxing. Significantly increases the risk of data loss or unexpected behavior — trusted workspaces only."
                   control={<Toggle checked={settings.yolo ?? false}
                     onChange={(v) => save({ yolo: v })} />} />
@@ -207,11 +204,29 @@ export function SettingsView() {
             )}
 
             {section === "tools" && (
-              <Card>
-                <Row label="Web tools" hint="Allow web search and fetch during runs."
-                  control={<Toggle checked={!(settings.disableWebTools ?? false)}
-                    onChange={(v) => save({ disableWebTools: !v })} />} />
-              </Card>
+              <>
+                <Card>
+                  <Row label="Shell (bash)" hint="Managed bash execution in the workspace."
+                    control={<Toggle checked={!(settings.disableShell ?? false)}
+                      onChange={(v) => save({ disableShell: v })} />} />
+                  <Row label="File writes" hint="write_file and edit_file — let the agent create and modify files."
+                    control={<Toggle checked={!(settings.disableWrite ?? false)}
+                      onChange={(v) => save({ disableWrite: v })} />} />
+                  <Row label="Web tools" hint="web_search and fetch during runs."
+                    control={<Toggle checked={!(settings.disableWebTools ?? false)}
+                      onChange={(v) => save({ disableWebTools: !v })} />} />
+                  <Row label="Legacy shell tool" hint="Use the legacy shell tool instead of managed bash."
+                    control={<Toggle checked={settings.legacyShellTool ?? false}
+                      onChange={(v) => save({ legacyShellTool: v })} />} />
+                </Card>
+                <p className="meta-status mt-8 mb-1 px-1">Always available</p>
+                <Card>
+                  <Row label="read_file" hint="Read files in the workspace." />
+                  <Row label="glob" hint="Find files by pattern." />
+                  <Row label="read_skill" hint="Load enabled skills into context." />
+                  <Row label="Subagents" hint="Spawn child agents for subtasks (worktree isolation on by default)." />
+                </Card>
+              </>
             )}
 
             {section === "worktrees" && (
@@ -225,12 +240,26 @@ export function SettingsView() {
                       ))}
                     </div>
                   } />
-                {(settings.worktreeMode ?? "off") !== "off" && (
+                {settings.worktreeMode === "create" && (
                   <Row label="Base ref" hint="Branch or commit new worktrees are created from."
                     control={
                       <input defaultValue={settings.worktreeBase ?? ""} key={settings.worktreeBase ?? ""}
                         placeholder="e.g. main" onBlur={(e) => save({ worktreeBase: e.target.value || undefined })}
                         className="w-40 rounded-card bg-fill px-3 h-8 text-[13px] outline-none mono" />
+                    } />
+                )}
+                {settings.worktreeMode === "existing" && (
+                  <Row label="Existing worktree" hint="Path to the worktree sessions should run in."
+                    control={
+                      <div className="flex items-center gap-2">
+                        <input defaultValue={settings.worktreeExisting ?? ""} key={settings.worktreeExisting ?? ""}
+                          placeholder="/path/to/worktree" onBlur={(e) => save({ worktreeExisting: e.target.value || undefined })}
+                          className="w-52 rounded-card bg-fill px-3 h-8 text-[13px] outline-none mono" />
+                        <Button size="sm" variant="secondary"
+                          onClick={() => void api.pickFolder().then((p) => p && save({ worktreeExisting: p }))}>
+                          Browse
+                        </Button>
+                      </div>
                     } />
                 )}
               </Card>

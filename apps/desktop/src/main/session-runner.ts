@@ -27,8 +27,13 @@ export function buildExecArgs(req: StartTurnRequest, env: NodeJS.ProcessEnv, set
   if (meta && settings?.disableWrite) args.push("--disable-write");
   if (meta && settings?.disableShell) args.push("--disable-shell");
   if (meta && settings?.disableWebTools) args.push("--disable-web-tools");
-  if (meta && settings?.worktreeMode && settings.worktreeMode !== "off") args.push("--worktree", settings.worktreeMode);
+  if (meta && settings?.worktreeMode === "create") args.push("--worktree", "create");
+  // "--worktree existing" is rejected without --worktree-existing <PATH>; skip both when unset.
+  if (meta && settings?.worktreeMode === "existing" && settings.worktreeExisting?.trim()) {
+    args.push("--worktree", "existing", "--worktree-existing", settings.worktreeExisting.trim());
+  }
   if (meta && settings?.worktreeBase?.trim()) args.push("--worktree-base", settings.worktreeBase.trim());
+  if (meta && settings?.legacyShellTool) args.push("--enable-shell-tool");
   if (req.sessionId) args.push("--session-id", req.sessionId);
   for (const img of req.images ?? []) args.push("--image", img);
   // muse exec has no --approval-mode (TUI-only); headless mapping:
