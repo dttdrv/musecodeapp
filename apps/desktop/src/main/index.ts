@@ -1,7 +1,8 @@
-import { app, BrowserWindow } from "electron";
+import { app, BrowserWindow, nativeTheme } from "electron";
 import { join } from "node:path";
-import { writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { registerIpc } from "./ipc.js";
+import { checkAppUpdate } from "./updater.js";
 
 // MUSE_DRIVER=1: scripted click-through that screenshots every view (dev verification).
 // MUSE_DRIVER=profile: isolated userData + no single-instance lock, no scripted flow (for CDP-driven tests).
@@ -45,6 +46,20 @@ async function drive(win: BrowserWindow): Promise<void> {
   app.quit();
 }
 
+function iconsDir(): string {
+  return app.isPackaged ? process.resourcesPath : join(__dirname, "../../build");
+}
+
+// Keep window chrome and the dock icon in step with the effective theme
+// (registerIpc has already set nativeTheme.themeSource from saved settings).
+function applyChrome(): void {
+  const dark = nativeTheme.shouldUseDarkColors;
+  const bg = dark ? "#181819" : "#ffffff";
+  for (const w of BrowserWindow.getAllWindows()) w.setBackgroundColor(bg);
+  const icon = join(iconsDir(), dark ? "icon.png" : "icon-light.png");
+  if (existsSync(icon)) app.dock?.setIcon(icon);
+}
+
 function createWindow(): void {
   const win = new BrowserWindow({
     width: 1200,
@@ -54,7 +69,7 @@ function createWindow(): void {
     show: !DRIVE,
     titleBarStyle: "hiddenInset",
     trafficLightPosition: { x: 16, y: 16 },
-    backgroundColor: "#1F1F22",
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#181819" : "#ffffff",
     webPreferences: {
       preload: join(__dirname, "../preload/preload.js"),
       contextIsolation: true,
@@ -70,6 +85,11 @@ function createWindow(): void {
 void app.whenReady().then(() => {
   registerIpc();
   createWindow();
+  applyChrome();
+  nativeTheme.on("updated", applyChrome);
+  // App updates: check at launch, then every 2 hours while running.
+  void checkAppUpdate();
+  setInterval(() => void checkAppUpdate(), 2 * 60 * 60 * 1000).unref();
   app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
 app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });

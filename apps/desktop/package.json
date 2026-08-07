@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
-    "dist": "electron-vite build && electron-builder --mac"
+    "dist": "node ../../scripts/bundle-cli.cjs && electron-vite build && electron-builder --mac"
   },
   "dependencies": {
     "@fontsource/montserrat": "^5.2.5",

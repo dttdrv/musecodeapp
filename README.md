@@ -26,8 +26,9 @@ Download the `.dmg` from
 [Releases](https://github.com/dttdrv/musecodeapp/releases), drag Muse Code to
 Applications, and right-click Open on first launch (the build is unsigned).
 
-Requires the Muse Code CLI (`muse`) installed and signed in. The app walks you through
-browser login or an API key on first run.
+The app ships with the Muse Code CLI bundled and seeds it on first run, so it works
+out of the box. If you already have `muse` installed, the app prefers your install and
+shares its sessions and login. First run walks you through browser login or an API key.
 
 ## Development
 

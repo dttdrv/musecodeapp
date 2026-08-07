@@ -1,4 +1,5 @@
-import { access } from "node:fs/promises";
+import { app } from "electron";
+import { access, mkdir, readdir, copyFile, chmod } from "node:fs/promises";
 import { execFile } from "node:child_process";
 import { delimiter, join } from "node:path";
 import { homedir } from "node:os";
@@ -17,7 +18,27 @@ export async function locateMuse(): Promise<string> {
   for (const c of candidates) {
     try { await access(c); return c; } catch { /* next */ }
   }
+  const seeded = await seedBundledCli();
+  if (seeded) return seeded;
   throw new MuseNotFoundError();
+}
+
+// Packaged builds ship a CLI snapshot in Resources/cli. Seed it into the
+// writable userData dir on first use so the launcher's self-update keeps
+// working there (the .app bundle itself is read-only).
+async function seedBundledCli(): Promise<string | null> {
+  if (!app?.isPackaged) return null;
+  const srcDir = join(process.resourcesPath, "cli");
+  try { await access(join(srcDir, "muse")); } catch { return null; }
+  const destDir = join(app.getPath("userData"), "cli");
+  const dest = join(destDir, "muse");
+  try { await access(dest); return dest; } catch { /* seed below */ }
+  await mkdir(destDir, { recursive: true });
+  for (const f of await readdir(srcDir)) {
+    await copyFile(join(srcDir, f), join(destDir, f));
+    await chmod(join(destDir, f), 0o755);
+  }
+  return dest;
 }
 
 export async function cliVersion(): Promise<string> {

@@ -6,7 +6,8 @@ export async function checkAppUpdate(): Promise<{ status: string }> {
   try {
     const r = await autoUpdater.checkForUpdates();
     if (r?.updateInfo && r.updateInfo.version !== app.getVersion()) {
-      autoUpdater.on("update-downloaded", () => autoUpdater.quitAndInstall());
+      // Downloads in the background and installs on the next app quit
+      // (electron-updater's autoInstallOnAppQuit default).
       void autoUpdater.downloadUpdate();
       return { status: `downloading ${r.updateInfo.version}` };
     }

@@ -2,9 +2,20 @@ appId: com.musecode.desktop
 productName: Muse Code
 directories:
   output: ../../dist
+publish:
+  - provider: github
+    owner: dttdrv
+    repo: musecodeapp
 files:
   - out/**
   - package.json
+extraResources:
+  - from: build/icon.png
+    to: icon.png
+  - from: build/icon-light.png
+    to: icon-light.png
+  - from: build/cli
+    to: cli
 mac:
   category: public.app-category.developer-tools
   icon: build/icon.icns

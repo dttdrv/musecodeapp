@@ -59,6 +59,7 @@ export interface AppSettings {
   model?: string;
   workspace: string;
   theme?: ThemeMode;
+  sidebarWidth?: number;
   onboarded?: boolean;
   accountLabel?: string;
   projectsHidden?: string[];

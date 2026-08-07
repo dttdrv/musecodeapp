@@ -1,6 +1,6 @@
 import { SquarePen, Settings, ChevronRight, Sparkles, Trash2, FolderGit2, Plus, X, ArrowUpRight, LogOut } from "lucide-react";
 import { useEffect, useState, type ReactNode, type MouseEvent as ReactMouseEvent } from "react";
-import { useApp } from "../store";
+import { useApp, appStore } from "../store";
 import { Popover } from "./ui/Popover";
 import { api } from "../api";
 import { clsx } from "./ui/clsx";
@@ -68,7 +68,7 @@ function ProjectGroup({ path, expanded, onToggle }: { path: string; expanded: bo
         </button>
       </div>
       {expanded && (
-        <div className="space-y-0.5">
+        <div className="space-y-1 mt-0.5">
           {mine.map((s) => <SessionRow key={s.sessionId} sessionId={s.sessionId} title={s.title} />)}
           {mine.length === 0 && <p className="pl-7 py-1 text-[12px] text-secondary">No threads yet.</p>}
         </div>
@@ -115,7 +115,13 @@ export function Sidebar() {
   const addProjectFromPicker = useApp((s) => s.addProjectFromPicker);
 
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
-  const [width, setWidth] = useState(280);
+  const settings = useApp((s) => s.settings);
+  const saveSettings = useApp((s) => s.saveSettings);
+  const [width, setWidth] = useState(() => appStore.getState().settings?.sidebarWidth ?? 280);
+  // Adopt the persisted width once settings load (async at startup).
+  useEffect(() => {
+    if (settings?.sidebarWidth) setWidth((w: number) => (w === 280 ? settings.sidebarWidth! : w));
+  }, [settings?.sidebarWidth]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { void loadProjects(); }, [loadProjects]);
   // Expand the active project by default once projects load.
   useEffect(() => {
@@ -129,12 +135,15 @@ export function Sidebar() {
     e.preventDefault();
     const startX = e.clientX;
     const startW = width;
+    let w = startW;
     document.body.style.userSelect = "none";
-    const move = (ev: MouseEvent) => setWidth(Math.min(480, Math.max(220, startW + ev.clientX - startX)));
+    const move = (ev: MouseEvent) => { w = Math.min(480, Math.max(220, startW + ev.clientX - startX)); setWidth(w); };
     const up = () => {
       document.body.style.userSelect = "";
       document.removeEventListener("mousemove", move);
       document.removeEventListener("mouseup", up);
+      const s = appStore.getState().settings;
+      if (s && w !== startW) void saveSettings({ ...s, sidebarWidth: w });
     };
     document.addEventListener("mousemove", move);
     document.addEventListener("mouseup", up);
@@ -153,7 +162,7 @@ export function Sidebar() {
           active={view === "skills"} onClick={() => setView("skills")} />
       </nav>
 
-      <div className="flex-1 overflow-y-auto mt-5 px-2 space-y-0.5 pb-2">
+      <div className="flex-1 overflow-y-auto mt-5 px-2 space-y-1 pb-2">
         <div className="flex items-center px-2 pb-1">
           <p className="text-[12px] text-secondary flex-1">Projects</p>
           <button onClick={() => void addProjectFromPicker()} title="Add project folder"

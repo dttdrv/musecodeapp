@@ -6,3 +6,6 @@ out/
 
 # planning notes
 docs/
+
+# bundled CLI snapshot (large binary, regenerated at dist time)
+apps/desktop/build/cli/
